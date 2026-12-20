@@ -25,6 +25,35 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Export strictly public catalog snapshot (active categories, published
+          // products newest-first, public settings) so static hosts like Vercel
+          // display every product even without the Express runtime.
+          const storePath = path.resolve(__dirname, 'data/store.json');
+          if (fs.existsSync(distDir) && fs.existsSync(storePath)) {
+            try {
+              const raw = JSON.parse(fs.readFileSync(storePath, 'utf-8')) as {
+                categories?: Array<{active?: boolean; sortOrder?: number}>;
+                products?: Array<{published?: boolean; createdAt?: string}>;
+                settings?: Record<string, unknown>;
+              };
+              const snapshot = {
+                categories: (raw.categories || [])
+                  .filter((c) => c.active !== false)
+                  .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
+                products: (raw.products || [])
+                  .filter((p) => p.published === true)
+                  .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0)),
+                settings: raw.settings || {},
+              };
+              fs.writeFileSync(
+                path.resolve(distDir, 'catalog-snapshot.json'),
+                JSON.stringify(snapshot, null, 2),
+                'utf-8',
+              );
+            } catch (err) {
+              console.warn('Falha ao gerar dist/catalog-snapshot.json:', err);
+            }
+          }
         },
       },
     ],

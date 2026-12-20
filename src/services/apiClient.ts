@@ -42,11 +42,14 @@ async function requestJson<T>(
     headers: finalHeaders,
   });
 
+  const contentType = res.headers.get('content-type') || '';
   const text = await res.text();
   let parsed: unknown = null;
+  let validJson = false;
   if (text) {
     try {
       parsed = JSON.parse(text);
+      validJson = true;
     } catch {
       parsed = null;
     }
@@ -60,7 +63,42 @@ async function requestJson<T>(
     throw new ApiError(message, res.status, obj);
   }
 
+  // Static hosts like Vercel may return index.html with HTTP 200 for /api/* routes.
+  if (text && !validJson && contentType.includes('text/html')) {
+    throw new ApiError('API indisponível neste ambiente.', 503);
+  }
+
+  if (text && !validJson) {
+    throw new ApiError('Resposta inválida do servidor.', 502);
+  }
+
   return parsed as T;
+}
+
+interface PublicCatalogSnapshot {
+  categories: Category[];
+  products: Product[];
+  settings?: Partial<StoreSettings>;
+}
+
+let cachedSnapshotPromise: Promise<PublicCatalogSnapshot | null> | null = null;
+
+async function fetchPublicSnapshot(): Promise<PublicCatalogSnapshot | null> {
+  if (!cachedSnapshotPromise) {
+    cachedSnapshotPromise = fetch('/catalog-snapshot.json', { cache: 'no-cache' })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data = (await res.json()) as Partial<PublicCatalogSnapshot>;
+        if (!Array.isArray(data.categories) || !Array.isArray(data.products)) return null;
+        return {
+          categories: data.categories,
+          products: data.products,
+          settings: data.settings,
+        };
+      })
+      .catch(() => null);
+  }
+  return cachedSnapshotPromise;
 }
 
 // ---------- Public Storefront API ----------
@@ -77,19 +115,47 @@ export async function fetchStoreSettingsApi(): Promise<StoreSettings> {
       tiktokUrl: remote.tiktokUrl || DEFAULT_STORE_SETTINGS.tiktokUrl,
     };
   } catch {
-    return DEFAULT_STORE_SETTINGS;
+    const snap = await fetchPublicSnapshot();
+    const remote = snap?.settings || {};
+    return {
+      ...DEFAULT_STORE_SETTINGS,
+      ...remote,
+      email: remote.email || DEFAULT_STORE_SETTINGS.email,
+      whatsapp: remote.whatsapp || DEFAULT_STORE_SETTINGS.whatsapp,
+      instagramUrl: remote.instagramUrl || DEFAULT_STORE_SETTINGS.instagramUrl,
+      facebookUrl: remote.facebookUrl || DEFAULT_STORE_SETTINGS.facebookUrl,
+      tiktokUrl: remote.tiktokUrl || DEFAULT_STORE_SETTINGS.tiktokUrl,
+    };
   }
 }
 
 export async function fetchCatalogApi(): Promise<{ categories: Category[]; products: Product[] }> {
-  return requestJson<{ categories: Category[]; products: Product[] }>('/api/store/catalog');
+  try {
+    const data = await requestJson<{ categories: Category[]; products: Product[] }>('/api/store/catalog');
+    if (data && Array.isArray(data.categories) && Array.isArray(data.products)) {
+      return data;
+    }
+    throw new Error('Formato de catálogo inválido.');
+  } catch (err) {
+    const snap = await fetchPublicSnapshot();
+    if (snap) {
+      return { categories: snap.categories, products: snap.products };
+    }
+    throw err;
+  }
 }
 
 export async function fetchProductByIdApi(productId: string): Promise<Product | null> {
   try {
-    return await requestJson<Product>(`/api/store/products/${encodeURIComponent(productId)}`);
+    const prod = await requestJson<Product>(`/api/store/products/${encodeURIComponent(productId)}`);
+    if (prod && prod.id) return prod;
+    return null;
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
+    const snap = await fetchPublicSnapshot();
+    if (snap) {
+      return snap.products.find((p) => p.id === productId) || null;
+    }
     throw err;
   }
 }

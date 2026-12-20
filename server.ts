@@ -15,6 +15,7 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const STORE_FILE = path.resolve(DATA_DIR, 'store.json');
 const ADMIN_AUTH_FILE = path.resolve(DATA_DIR, 'admin-auth.json');
 const UPLOADS_DIR = path.resolve(__dirname, 'public', 'uploads');
+const PUBLIC_SNAPSHOT_FILE = path.resolve(__dirname, 'public', 'catalog-snapshot.json');
 
 const FIREBASE_PROJECT_ID = (() => {
   try {
@@ -854,11 +855,33 @@ function readStore(): StoreData {
   };
 }
 
+function writePublicSnapshot(data: StoreData): void {
+  try {
+    const publicDir = path.dirname(PUBLIC_SNAPSHOT_FILE);
+    if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
+    const snapshot = {
+      categories: data.categories
+        .filter((c) => c.active)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+      products: data.products
+        .filter((p) => p.published)
+        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)),
+      settings: data.settings,
+    };
+    const tmpPath = `${PUBLIC_SNAPSHOT_FILE}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2), 'utf-8');
+    fs.renameSync(tmpPath, PUBLIC_SNAPSHOT_FILE);
+  } catch (err) {
+    console.warn('Não foi possível atualizar catalog-snapshot.json:', err);
+  }
+}
+
 function writeStore(data: StoreData): void {
   ensureDirs();
   const tmpPath = `${STORE_FILE}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
   fs.renameSync(tmpPath, STORE_FILE);
+  writePublicSnapshot(data);
 }
 
 // ---------- Admin Auth Helpers (NO hardcoded passwords) ----------
