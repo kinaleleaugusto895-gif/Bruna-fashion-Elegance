@@ -30,6 +30,19 @@ export const Header: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [catMenuOpen, setCatMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photoURL, userProfile?.photoURL]);
+
+  const userPhoto = !avatarFailed ? userProfile?.photoURL || user?.photoURL || '' : '';
+  const userDisplayName =
+    userProfile?.fullName ||
+    user?.displayName ||
+    (user?.email ? user.email.split('@')[0] : '') ||
+    user?.phoneNumber ||
+    'Minha Conta';
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,11 +86,21 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => (user ? navigate('account') : openAuthModal('login'))}
-              className="inline-flex items-center gap-1.5 hover:text-[#E7CB8F] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 hover:text-[#E7CB8F] transition-colors cursor-pointer"
             >
-              <User className="w-3.5 h-3.5 text-[#D4AF6A]" aria-hidden="true" />
+              {user && userPhoto ? (
+                <img
+                  src={userPhoto}
+                  alt={userDisplayName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarFailed(true)}
+                  className="w-5 h-5 rounded-full object-cover border border-[#D4AF6A]/60 shrink-0"
+                />
+              ) : (
+                <User className="w-3.5 h-3.5 text-[#D4AF6A]" aria-hidden="true" />
+              )}
               <span className="max-w-[160px] truncate">
-                {user ? userProfile?.fullName || user.displayName || 'Minha Conta' : 'Entrar / Registrar'}
+                {user ? userDisplayName : 'Entrar / Registrar'}
               </span>
             </button>
             <button
@@ -286,6 +309,37 @@ export const Header: React.FC = () => {
                 ))}
               </div>
             </div>
+          )}
+
+          {user && (
+            <button
+              type="button"
+              onClick={() => {
+                navigate('account');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full flex items-center gap-3 p-3 rounded-xl bg-[#16120E] border border-[#D4AF6A]/25 text-left cursor-pointer"
+            >
+              {userPhoto ? (
+                <img
+                  src={userPhoto}
+                  alt={userDisplayName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarFailed(true)}
+                  className="w-10 h-10 rounded-full object-cover border border-[#D4AF6A]/60 shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#D4AF6A]/20 border border-[#D4AF6A]/50 text-[#E7CB8F] font-semibold flex items-center justify-center shrink-0">
+                  {userDisplayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F5EFE6] truncate">{userDisplayName}</p>
+                <p className="text-xs text-[#C8BDA9] truncate">
+                  {user.email || user.phoneNumber || userProfile?.phone || 'Minha Conta'}
+                </p>
+              </div>
+            </button>
           )}
 
           <div className="flex flex-col">

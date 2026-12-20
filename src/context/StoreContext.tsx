@@ -1,10 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ConfirmationResult,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
+  RecaptchaVerifier,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPhoneNumber,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -65,7 +68,7 @@ interface StoreContextValue {
   catalogPreset: CatalogFilterPreset;
   navigate: (route: RouteView, opts?: { productId?: string; orderNumber?: string; preset?: CatalogFilterPreset }) => void;
 
-  // Customer Auth (Google / Email for public shoppers only)
+  // Customer Auth (Google / Email / Phone SMS for public shoppers only)
   user: User | null;
   userProfile: UserProfile | null;
   authReady: boolean;
@@ -76,6 +79,9 @@ interface StoreContextValue {
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (fullName: string, email: string, password: string, phone?: string) => Promise<void>;
+  startPhoneSignIn: (phone: string, containerId: string) => Promise<void>;
+  confirmPhoneCode: (code: string, fullName?: string) => Promise<void>;
+  clearPhoneRecaptcha: () => void;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -131,6 +137,26 @@ function readLocalJson<T>(key: string, fallback: T): T {
   }
 }
 
+function normalizePhoneE164(raw: string): string {
+  const cleaned = raw.trim().replace(/[^\d+]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) {
+    return `+${cleaned.slice(1).replace(/\D/g, '')}`;
+  }
+  if (cleaned.startsWith('00')) {
+    return `+${cleaned.slice(2).replace(/\D/g, '')}`;
+  }
+  const digits = cleaned.replace(/\D/g, '');
+  // Auto-format standard 9-digit Angolan mobile numbers (e.g. 923456789 -> +244923456789)
+  if (digits.length === 9 && digits.startsWith('9')) {
+    return `+244${digits}`;
+  }
+  if (digits.startsWith('244') && digits.length === 12) {
+    return `+${digits}`;
+  }
+  return `+${digits}`;
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [route, setRoute] = useState<RouteView>('home');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -143,6 +169,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [authReady, setAuthReady] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register' | 'reset'>('login');
+  const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
+  const phoneConfirmationRef = useRef<ConfirmationResult | null>(null);
+  const pendingPhoneRef = useRef<string>('');
 
   // Admin auth (strictly in-memory — never persisted to localStorage/sessionStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -281,22 +310,54 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        // Ensure customer profile exists & sync to backend store
+        // Ensure customer profile exists & sync to backend store (works for Google, Email, and Phone SMS)
         try {
           let profile = await fetchUserProfile(currentUser.uid);
-          if (!profile && currentUser.email) {
+          const fallbackName =
+            currentUser.displayName ||
+            (currentUser.email ? currentUser.email.split('@')[0] : '') ||
+            (currentUser.phoneNumber ? `Cliente ${currentUser.phoneNumber.slice(-4)}` : 'Cliente');
+          const resolvedEmail = currentUser.email || profile?.email || '';
+          const resolvedPhone = currentUser.phoneNumber || profile?.phone || '';
+          const resolvedPhoto = currentUser.photoURL || profile?.photoURL || '';
+
+          if (!profile) {
             await upsertUserProfile(currentUser.uid, {
-              fullName: currentUser.displayName || currentUser.email.split('@')[0],
-              email: currentUser.email,
+              fullName: fallbackName,
+              email: resolvedEmail,
+              phone: resolvedPhone,
+              whatsapp: resolvedPhone,
+              photoURL: resolvedPhoto,
+            });
+            profile = await fetchUserProfile(currentUser.uid);
+          } else if (
+            (currentUser.photoURL && profile.photoURL !== currentUser.photoURL) ||
+            (currentUser.phoneNumber && !profile.phone) ||
+            (currentUser.email && !profile.email)
+          ) {
+            await upsertUserProfile(currentUser.uid, {
+              fullName: profile.fullName || fallbackName,
+              email: resolvedEmail,
+              phone: resolvedPhone,
+              whatsapp: profile.whatsapp || resolvedPhone,
+              photoURL: resolvedPhoto,
+              province: profile.province,
+              municipality: profile.municipality,
+              neighborhood: profile.neighborhood,
+              address: profile.address,
             });
             profile = await fetchUserProfile(currentUser.uid);
           }
+
           setUserProfile(profile);
           const idToken = await currentUser.getIdToken();
           await syncCustomerProfileApi(
             profile || {
-              fullName: currentUser.displayName || currentUser.email?.split('@')[0] || 'Cliente',
-              email: currentUser.email || '',
+              fullName: fallbackName,
+              email: resolvedEmail,
+              phone: resolvedPhone,
+              whatsapp: resolvedPhone,
+              photoURL: resolvedPhoto,
             },
             idToken,
           ).catch(() => {});
@@ -368,11 +429,45 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setAuthModalOpen(true);
   }, []);
 
-  const closeAuthModal = useCallback(() => setAuthModalOpen(false), []);
+  const clearPhoneRecaptcha = useCallback(() => {
+    if (recaptchaVerifierRef.current) {
+      try {
+        recaptchaVerifierRef.current.clear();
+      } catch {
+        // Ignore cleanup errors when DOM container unmounted
+      }
+      recaptchaVerifierRef.current = null;
+    }
+    phoneConfirmationRef.current = null;
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    clearPhoneRecaptcha();
+    setAuthModalOpen(false);
+  }, [clearPhoneRecaptcha]);
 
   const signInWithGoogle = useCallback(async () => {
     const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    const gUser = cred.user;
+    const existing = await fetchUserProfile(gUser.uid).catch(() => null);
+    const profilePayload = {
+      fullName: existing?.fullName || gUser.displayName || gUser.email?.split('@')[0] || 'Cliente',
+      email: gUser.email || existing?.email || '',
+      phone: existing?.phone || gUser.phoneNumber || '',
+      whatsapp: existing?.whatsapp || existing?.phone || gUser.phoneNumber || '',
+      photoURL: gUser.photoURL || existing?.photoURL || '',
+      province: existing?.province,
+      municipality: existing?.municipality,
+      neighborhood: existing?.neighborhood,
+      address: existing?.address,
+    };
+    await upsertUserProfile(gUser.uid, profilePayload).catch(() => {});
+    const updatedProfile = await fetchUserProfile(gUser.uid).catch(() => null);
+    if (updatedProfile) setUserProfile(updatedProfile);
+    const idToken = await gUser.getIdToken();
+    await syncCustomerProfileApi(profilePayload, idToken).catch(() => {});
     setAuthModalOpen(false);
     notify('Sessão iniciada com sucesso.', 'success');
   }, [notify]);
@@ -390,19 +485,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (fullName: string, email: string, password: string, phone = '') => {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: fullName.trim() });
+      const normalizedPhone = phone.trim();
       await upsertUserProfile(cred.user.uid, {
         fullName: fullName.trim(),
         email: email.trim(),
-        phone: phone.trim(),
-        whatsapp: phone.trim(),
+        phone: normalizedPhone,
+        whatsapp: normalizedPhone,
+        photoURL: cred.user.photoURL || '',
       });
       const idToken = await cred.user.getIdToken();
       await syncCustomerProfileApi(
         {
           fullName: fullName.trim(),
           email: email.trim(),
-          phone: phone.trim(),
-          whatsapp: phone.trim(),
+          phone: normalizedPhone,
+          whatsapp: normalizedPhone,
+          photoURL: cred.user.photoURL || '',
         },
         idToken,
       ).catch(() => {});
@@ -410,6 +508,92 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notify('Conta criada com sucesso. Seja bem-vinda!', 'success');
     },
     [notify],
+  );
+
+  const startPhoneSignIn = useCallback(
+    async (rawPhone: string, containerId: string) => {
+      const normalized = normalizePhoneE164(rawPhone);
+      if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
+        throw new Error('auth/invalid-phone-number');
+      }
+      const container = document.getElementById(containerId);
+      if (!container) {
+        throw new Error('auth/captcha-check-failed');
+      }
+      if (recaptchaVerifierRef.current) {
+        try {
+          recaptchaVerifierRef.current.clear();
+        } catch {
+          // Ignore stale verifier cleanup
+        }
+        recaptchaVerifierRef.current = null;
+      }
+      container.innerHTML = '';
+      const verifier = new RecaptchaVerifier(auth, containerId, {
+        size: 'normal',
+      });
+      recaptchaVerifierRef.current = verifier;
+      try {
+        const confirmation = await signInWithPhoneNumber(auth, normalized, verifier);
+        phoneConfirmationRef.current = confirmation;
+        pendingPhoneRef.current = normalized;
+      } catch (err) {
+        try {
+          verifier.clear();
+        } catch {
+          // Ignore
+        }
+        recaptchaVerifierRef.current = null;
+        throw err;
+      }
+    },
+    [],
+  );
+
+  const confirmPhoneCode = useCallback(
+    async (code: string, fullName = '') => {
+      const confirmation = phoneConfirmationRef.current;
+      if (!confirmation) {
+        throw new Error('auth/code-expired');
+      }
+      const digits = code.replace(/\D/g, '');
+      if (digits.length !== 6) {
+        throw new Error('auth/invalid-verification-code');
+      }
+      const cred = await confirmation.confirm(digits);
+      const pUser = cred.user;
+      const trimmedName = fullName.trim();
+      if (trimmedName.length >= 2 && pUser.displayName !== trimmedName) {
+        await updateProfile(pUser, { displayName: trimmedName }).catch(() => {});
+      }
+      const existing = await fetchUserProfile(pUser.uid).catch(() => null);
+      const resolvedPhone = pUser.phoneNumber || pendingPhoneRef.current || existing?.phone || '';
+      const resolvedName =
+        trimmedName ||
+        existing?.fullName ||
+        pUser.displayName ||
+        (resolvedPhone ? `Cliente ${resolvedPhone.slice(-4)}` : 'Cliente');
+      const profilePayload = {
+        fullName: resolvedName,
+        email: pUser.email || existing?.email || '',
+        phone: resolvedPhone,
+        whatsapp: existing?.whatsapp || resolvedPhone,
+        photoURL: pUser.photoURL || existing?.photoURL || '',
+        province: existing?.province,
+        municipality: existing?.municipality,
+        neighborhood: existing?.neighborhood,
+        address: existing?.address,
+      };
+      await upsertUserProfile(pUser.uid, profilePayload).catch(() => {});
+      const updatedProfile = await fetchUserProfile(pUser.uid).catch(() => null);
+      if (updatedProfile) setUserProfile(updatedProfile);
+      const idToken = await pUser.getIdToken();
+      await syncCustomerProfileApi(profilePayload, idToken).catch(() => {});
+      clearPhoneRecaptcha();
+      setAuthModalOpen(false);
+      notify('Sessão iniciada com o seu número de telemóvel.', 'success');
+    },
+    [clearPhoneRecaptcha, notify],
   );
 
   const resetPassword = useCallback(async (email: string) => {
@@ -597,6 +781,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       signInWithGoogle,
       signInWithEmail,
       registerWithEmail,
+      startPhoneSignIn,
+      confirmPhoneCode,
+      clearPhoneRecaptcha,
       resetPassword,
       logout,
       refreshProfile,
@@ -646,7 +833,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       catalogPreset,
       categories,
       clearCart,
+      clearPhoneRecaptcha,
       closeAuthModal,
+      confirmPhoneCode,
       dismissToast,
       favorites,
       isAdmin,
@@ -672,6 +861,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setupAdmin,
       signInWithEmail,
       signInWithGoogle,
+      startPhoneSignIn,
       toasts,
       toggleFavorite,
       updateCartQuantity,

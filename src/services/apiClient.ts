@@ -104,7 +104,9 @@ async function fetchPublicSnapshot(): Promise<PublicCatalogSnapshot | null> {
 // ---------- Public Storefront API ----------
 export async function fetchStoreSettingsApi(): Promise<StoreSettings> {
   try {
-    const remote = await requestJson<Partial<StoreSettings>>('/api/store/settings');
+    const remote = await requestJson<Partial<StoreSettings>>('/api/store/settings', {
+      cache: 'no-store',
+    });
     return {
       ...DEFAULT_STORE_SETTINGS,
       ...remote,
@@ -131,7 +133,9 @@ export async function fetchStoreSettingsApi(): Promise<StoreSettings> {
 
 export async function fetchCatalogApi(): Promise<{ categories: Category[]; products: Product[] }> {
   try {
-    const data = await requestJson<{ categories: Category[]; products: Product[] }>('/api/store/catalog');
+    const data = await requestJson<{ categories: Category[]; products: Product[] }>('/api/store/catalog', {
+      cache: 'no-store',
+    });
     if (data && Array.isArray(data.categories) && Array.isArray(data.products)) {
       return data;
     }
@@ -237,6 +241,7 @@ export async function syncCustomerProfileApi(
       email: profile.email || '',
       phone: profile.phone || '',
       whatsapp: profile.whatsapp || '',
+      photoURL: profile.photoURL || '',
       province: profile.province || '',
       municipality: profile.municipality || '',
       neighborhood: profile.neighborhood || '',
@@ -317,7 +322,7 @@ export interface AdminOverviewData {
 }
 
 export async function fetchAdminOverviewApi(token: string): Promise<AdminOverviewData> {
-  return requestJson<AdminOverviewData>('/api/admin/overview', { token });
+  return requestJson<AdminOverviewData>('/api/admin/overview', { token, cache: 'no-store' });
 }
 
 export async function uploadProductImageApi(

@@ -143,6 +143,7 @@ export interface UserProfile {
   email: string;
   phone?: string;
   whatsapp?: string;
+  photoURL?: string;
   province?: string;
   municipality?: string;
   neighborhood?: string;

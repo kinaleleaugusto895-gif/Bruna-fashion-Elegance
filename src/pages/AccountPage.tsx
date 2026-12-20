@@ -22,6 +22,7 @@ export const AccountPage: React.FC = () => {
     userProfile,
     authReady,
     openAuthModal,
+    signInWithGoogle,
     logout,
     refreshProfile,
     favorites,
@@ -45,6 +46,11 @@ export const AccountPage: React.FC = () => {
     address: '',
   });
   const [saving, setSaving] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photoURL, userProfile?.photoURL]);
 
   useEffect(() => {
     if (userProfile) {
@@ -81,26 +87,37 @@ export const AccountPage: React.FC = () => {
 
   if (!user) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-20 text-center space-y-5">
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center space-y-5">
         <UserIcon className="w-12 h-12 text-[#D4AF6A]/60 mx-auto" />
-        <h1 className="font-display text-4xl text-[#F5EFE6]">Área da Cliente</h1>
+        <h1 className="font-display text-3xl sm:text-4xl text-[#F5EFE6]">Área da Cliente</h1>
         <p className="text-sm text-[#C8BDA9]">
-          Inicie sessão ou crie a sua conta para acompanhar encomendas, editar o seu perfil e sincronizar favoritos.
+          Inicie sessão ou crie a sua conta com Google, email ou telemóvel para acompanhar encomendas, editar o seu perfil e sincronizar favoritos.
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             type="button"
             onClick={() => openAuthModal('login')}
-            className="gold-btn-gradient px-7 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+            className="w-full sm:w-auto gold-btn-gradient px-7 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
           >
             Iniciar Sessão
           </button>
           <button
             type="button"
             onClick={() => openAuthModal('register')}
-            className="px-7 py-2.5 rounded-full border border-[#D4AF6A]/40 text-sm text-[#E7CB8F] hover:bg-white/5 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-2.5 rounded-full border border-[#D4AF6A]/40 text-sm text-[#E7CB8F] hover:bg-white/5 cursor-pointer"
           >
             Criar Conta
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              signInWithGoogle().catch(() => {
+                openAuthModal('login');
+              });
+            }}
+            className="w-full sm:w-auto px-6 py-2.5 rounded-full border border-white/20 bg-[#1A1510] text-sm text-[#F5EFE6] hover:bg-[#241C14] cursor-pointer"
+          >
+            Continuar com Google
           </button>
         </div>
       </div>
@@ -118,6 +135,7 @@ export const AccountPage: React.FC = () => {
       await upsertUserProfile(user.uid, {
         ...form,
         email: user.email || userProfile?.email || '',
+        photoURL: userProfile?.photoURL || user.photoURL || '',
       });
       await refreshProfile();
       notify('Perfil atualizado com sucesso.', 'success');
@@ -129,20 +147,40 @@ export const AccountPage: React.FC = () => {
   };
 
   const favProducts = products.filter((p) => p.published && favorites.includes(p.id));
+  const displayName = userProfile?.fullName || user.displayName || 'Cliente';
+  const contactLine = user.email || user.phoneNumber || userProfile?.phone || '';
+  const profilePhoto = !avatarFailed ? userProfile?.photoURL || user.photoURL || '' : '';
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
-        <div>
-          <h1 className="font-display text-4xl text-[#F5EFE6]">
-            Olá, {userProfile?.fullName || user.displayName || 'Cliente'}
-          </h1>
-          <p className="text-sm text-[#C8BDA9] mt-1">{user.email}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex items-center gap-4 min-w-0">
+          {profilePhoto ? (
+            <img
+              src={profilePhoto}
+              alt={displayName}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarFailed(true)}
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-[#D4AF6A]/65 shrink-0"
+            />
+          ) : (
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#D4AF6A]/15 border-2 border-[#D4AF6A]/55 text-[#E7CB8F] font-display text-2xl flex items-center justify-center shrink-0">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl sm:text-4xl text-[#F5EFE6] truncate">
+              Olá, {displayName}
+            </h1>
+            {contactLine && (
+              <p className="text-xs sm:text-sm text-[#C8BDA9] mt-0.5 truncate">{contactLine}</p>
+            )}
+          </div>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 text-xs text-[#C8BDA9] hover:text-white hover:border-white/35 cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/15 text-xs text-[#C8BDA9] hover:text-white hover:border-white/35 cursor-pointer shrink-0 self-start sm:self-center"
         >
           <LogOut className="w-3.5 h-3.5" />
           Terminar Sessão
@@ -289,25 +327,27 @@ export const AccountPage: React.FC = () => {
                 required
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
             <div>
               <label className="block text-xs text-[#C8BDA9] mb-1">Telefone</label>
               <input
                 type="tel"
+                inputMode="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
             <div>
               <label className="block text-xs text-[#C8BDA9] mb-1">WhatsApp</label>
               <input
                 type="tel"
+                inputMode="tel"
                 value={form.whatsapp}
                 onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
             <div>
@@ -315,7 +355,7 @@ export const AccountPage: React.FC = () => {
               <select
                 value={form.province}
                 onChange={(e) => setForm({ ...form, province: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               >
                 {ANGOLA_PROVINCES.map((p) => (
                   <option key={p} value={p}>
@@ -330,7 +370,7 @@ export const AccountPage: React.FC = () => {
                 type="text"
                 value={form.municipality}
                 onChange={(e) => setForm({ ...form, municipality: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -339,7 +379,7 @@ export const AccountPage: React.FC = () => {
                 type="text"
                 value={form.neighborhood}
                 onChange={(e) => setForm({ ...form, neighborhood: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -348,7 +388,7 @@ export const AccountPage: React.FC = () => {
                 type="text"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                className="w-full h-11 px-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
               />
             </div>
           </div>

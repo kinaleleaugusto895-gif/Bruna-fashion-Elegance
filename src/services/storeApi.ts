@@ -268,12 +268,14 @@ export async function upsertUserProfile(
   const ref = doc(db, 'users', uid);
   try {
     const snap = await getDoc(ref);
+    const safePhoto = clampStr(data.photoURL ?? '', 600);
     if (snap.exists()) {
       const existing = snap.data() as UserProfile;
       await updateDoc(ref, {
         fullName: clampStr(data.fullName, FIELD_LIMITS.fullName.max),
         phone: clampStr(data.phone ?? existing.phone ?? '', FIELD_LIMITS.phone.max),
         whatsapp: clampStr(data.whatsapp ?? existing.whatsapp ?? '', FIELD_LIMITS.whatsapp.max),
+        photoURL: safePhoto || clampStr(existing.photoURL ?? '', 600),
         province: clampStr(data.province ?? existing.province ?? '', FIELD_LIMITS.province.max),
         municipality: clampStr(data.municipality ?? existing.municipality ?? '', FIELD_LIMITS.municipality.max),
         neighborhood: clampStr(data.neighborhood ?? existing.neighborhood ?? '', FIELD_LIMITS.neighborhood.max),
@@ -285,9 +287,10 @@ export async function upsertUserProfile(
         uid,
         role: 'customer',
         fullName: clampStr(data.fullName, FIELD_LIMITS.fullName.max),
-        email: clampStr(data.email, FIELD_LIMITS.email.max),
+        email: clampStr(data.email || '', FIELD_LIMITS.email.max),
         phone: clampStr(data.phone ?? '', FIELD_LIMITS.phone.max),
         whatsapp: clampStr(data.whatsapp ?? '', FIELD_LIMITS.whatsapp.max),
+        photoURL: safePhoto,
         province: clampStr(data.province ?? '', FIELD_LIMITS.province.max),
         municipality: clampStr(data.municipality ?? '', FIELD_LIMITS.municipality.max),
         neighborhood: clampStr(data.neighborhood ?? '', FIELD_LIMITS.neighborhood.max),

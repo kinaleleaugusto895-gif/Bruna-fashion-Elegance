@@ -129,6 +129,7 @@ interface CustomerRecord {
   email: string;
   phone: string;
   whatsapp: string;
+  photoURL?: string;
   province: string;
   municipality: string;
   neighborhood: string;
@@ -1291,12 +1292,19 @@ app.post('/api/store/customer-sync', async (req, res) => {
   const store = readStore();
   const now = new Date().toISOString();
   const idx = store.customers.findIndex((c) => c.uid === verified.uid);
+  const safePhoto =
+    typeof body.photoURL === 'string' && /^https:\/\//i.test(body.photoURL.trim())
+      ? body.photoURL.trim().slice(0, 600)
+      : idx >= 0
+        ? store.customers[idx].photoURL || ''
+        : '';
   const record: CustomerRecord = {
     uid: verified.uid,
     fullName: clamp(body.fullName || (idx >= 0 ? store.customers[idx].fullName : ''), 120) || 'Cliente',
     email: clamp(verified.email || body.email || '', 160),
-    phone: clamp(body.phone || '', 32),
-    whatsapp: clamp(body.whatsapp || '', 32),
+    phone: clamp(body.phone || (idx >= 0 ? store.customers[idx].phone : ''), 32),
+    whatsapp: clamp(body.whatsapp || (idx >= 0 ? store.customers[idx].whatsapp : ''), 32),
+    photoURL: safePhoto,
     province: clamp(body.province || '', 80),
     municipality: clamp(body.municipality || '', 80),
     neighborhood: clamp(body.neighborhood || '', 120),
