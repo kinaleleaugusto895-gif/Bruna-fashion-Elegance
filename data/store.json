@@ -1,0 +1,1512 @@
+{
+  "categories": [
+    {
+      "id": "cat_vestidos",
+      "name": "Vestidos",
+      "slug": "vestidos",
+      "iconKey": "dress",
+      "description": "Vestidos de noite, cocktail e ocasiões especiais.",
+      "sortOrder": 1,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_conjuntos",
+      "name": "Conjuntos",
+      "slug": "conjuntos",
+      "iconKey": "suit",
+      "description": "Alfaiataria feminina e conjuntos coordenados.",
+      "sortOrder": 2,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_blusas",
+      "name": "Blusas",
+      "slug": "blusas",
+      "iconKey": "blouse",
+      "description": "Camisas e blusas em cetim e tecidos nobres.",
+      "sortOrder": 3,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_calcas",
+      "name": "Calças",
+      "slug": "calcas",
+      "iconKey": "pants",
+      "description": "Calças de corte impecável e cintura subida.",
+      "sortOrder": 4,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_saias",
+      "name": "Saias",
+      "slug": "saias",
+      "iconKey": "skirt",
+      "description": "Saias midi, lápis e fluídas de elegância clássica.",
+      "sortOrder": 5,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_calcado",
+      "name": "Calçado",
+      "slug": "calcado",
+      "iconKey": "shoes",
+      "description": "Saltos, sandálias e mocassins selecionados.",
+      "sortOrder": 6,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_bolsas",
+      "name": "Bolsas",
+      "slug": "bolsas",
+      "iconKey": "bag",
+      "description": "Malas estruturadas e clutches para completar o visual.",
+      "sortOrder": 7,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    },
+    {
+      "id": "cat_acessorios",
+      "name": "Acessórios",
+      "slug": "acessorios",
+      "iconKey": "accessory",
+      "description": "Cintos, brincos dourados e detalhes marcantes.",
+      "sortOrder": 8,
+      "active": true,
+      "createdAt": "2026-12-20T14:28:12.602Z",
+      "updatedAt": "2026-12-20T14:28:12.602Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_vestido_borboleta_organza",
+      "name": "Vestido Borboleta em Organza",
+      "slug": "vestido-borboleta-em-organza",
+      "reference": "BF-001",
+      "description": "Vestido midi em organza translúcida com corpete estruturado, tachas no decote, borboletas 3D aplicadas e alças de atar. Ideal para celebrações e ocasiões marcantes.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 68000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.55__3__47e2714a.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.55__2__5d71339a.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56_8afd6bbe.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__8__a82bd6ee.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__7__35a8a90c.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vermelho Coral",
+          "hex": "#B32A2E"
+        }
+      ],
+      "variantStocks": {
+        "S__Vermelho Coral": 2,
+        "M__Vermelho Coral": 3,
+        "L__Vermelho Coral": 2,
+        "XL__Vermelho Coral": 2
+      },
+      "featured": true,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_velvet_lantejoulas",
+      "name": "Conjunto Velvet & Lantejoulas",
+      "slug": "conjunto-velvet-lantejoulas",
+      "reference": "BF-002",
+      "description": "Corpete em veludo vinho com detalhe de renda delicada no decote e laços nos ombros, combinado com saia midi preta de maxi lantejoulas.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 75000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__1__bd0086b8.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__2__e64ecf1d.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vinho & Preto",
+          "hex": "#6B0F1E"
+        }
+      ],
+      "variantStocks": {
+        "S__Vinho & Preto": 2,
+        "M__Vinho & Preto": 3,
+        "L__Vinho & Preto": 2,
+        "XL__Vinho & Preto": 2
+      },
+      "featured": true,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_drapeado_gota",
+      "name": "Vestido Drapeado Gota",
+      "slug": "vestido-drapeado-gota",
+      "reference": "BF-003",
+      "description": "Vestido midi sem mangas com decote em gota e drapeado escultórico lateral na anca. Disponível em tom vinho intenso e amarelo vibrante.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 48000,
+      "promoPrice": 42000,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__3__83ebfd94.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__4__4649bc55.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__2__e2d8af2a.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vinho",
+          "hex": "#6E182B"
+        },
+        {
+          "name": "Amarelo",
+          "hex": "#E0C038"
+        }
+      ],
+      "variantStocks": {
+        "S__Vinho": 2,
+        "M__Vinho": 3,
+        "L__Vinho": 2,
+        "XL__Vinho": 2,
+        "S__Amarelo": 2,
+        "M__Amarelo": 2,
+        "L__Amarelo": 2,
+        "XL__Amarelo": 1
+      },
+      "featured": true,
+      "isNew": true,
+      "stock": 16,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_cetim_peplum_renda",
+      "name": "Conjunto Cetim Peplum Renda",
+      "slug": "conjunto-cetim-peplum-renda",
+      "reference": "BF-004",
+      "description": "Conjunto em cetim acetinado de manga comprida com transpassado acinturado, barra assimétrica com renda delicada e saia midi fluida.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 58000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__2__ec95972c.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__6__058a787d.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Ameixa",
+          "hex": "#6B2A48"
+        },
+        {
+          "name": "Verde Pistácio",
+          "hex": "#889E68"
+        }
+      ],
+      "variantStocks": {
+        "S__Ameixa": 2,
+        "M__Ameixa": 3,
+        "L__Ameixa": 2,
+        "XL__Ameixa": 2,
+        "S__Verde Pistácio": 2,
+        "M__Verde Pistácio": 2,
+        "L__Verde Pistácio": 2,
+        "XL__Verde Pistácio": 1
+      },
+      "featured": true,
+      "isNew": true,
+      "stock": 16,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_midi_renda_floral",
+      "name": "Vestido Midi Renda Floral",
+      "slug": "vestido-midi-renda-floral",
+      "reference": "BF-005",
+      "description": "Vestido midi branco em tecido rendado floral vazado, corpete estruturado, alças com laços e cinto do mesmo tecido.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 52000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__3__83e89b0a.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Branco",
+          "hex": "#F4F1EC"
+        }
+      ],
+      "variantStocks": {
+        "S__Branco": 2,
+        "M__Branco": 3,
+        "L__Branco": 2,
+        "XL__Branco": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_camadas_babados",
+      "name": "Conjunto Camadas Babados",
+      "slug": "conjunto-camadas-babados",
+      "reference": "BF-006",
+      "description": "Conjunto de duas peças com top curto de alças com flores 3D e saia longa volumosa em camadas de babados fluidos.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 62000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__4__c231c348.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__4__bba96209.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Branco",
+          "hex": "#F4F1EC"
+        },
+        {
+          "name": "Verde Oliva",
+          "hex": "#5E6B38"
+        }
+      ],
+      "variantStocks": {
+        "S__Branco": 2,
+        "M__Branco": 3,
+        "L__Branco": 2,
+        "XL__Branco": 2,
+        "S__Verde Oliva": 2,
+        "M__Verde Oliva": 2,
+        "L__Verde Oliva": 2,
+        "XL__Verde Oliva": 1
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 16,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_maxi_camadas_lacos",
+      "name": "Vestido Maxi Camadas com Laços",
+      "slug": "vestido-maxi-camadas-com-lacos",
+      "reference": "BF-007",
+      "description": "Vestido longo fluido em amarelo vibrante com corpete franzido, cintura marcada, alças com laços duplos e saia em camadas.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 55000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__5__2fbb9cbd.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Amarelo Limão",
+          "hex": "#E5CF3A"
+        }
+      ],
+      "variantStocks": {
+        "S__Amarelo Limão": 2,
+        "M__Amarelo Limão": 3,
+        "L__Amarelo Limão": 2,
+        "XL__Amarelo Limão": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_slip_cetim_manteiga",
+      "name": "Vestido Slip Cetim Minimalista",
+      "slug": "vestido-slip-cetim-minimalista",
+      "reference": "BF-008",
+      "description": "Vestido midi em cetim leve tom creme manteiga com alças finas e decote em V suave para uma elegância atemporal.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 38000,
+      "promoPrice": 32000,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57_0d8f7b24.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Creme Manteiga",
+          "hex": "#F1E8C9"
+        }
+      ],
+      "variantStocks": {
+        "S__Creme Manteiga": 2,
+        "M__Creme Manteiga": 3,
+        "L__Creme Manteiga": 2,
+        "XL__Creme Manteiga": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_tweed_saia_plissada",
+      "name": "Conjunto Tweed & Saia Plissada",
+      "slug": "conjunto-tweed-saia-plissada",
+      "reference": "BF-009",
+      "description": "Casaco preto em tweed com brilho subtil, decote quadrado e botões joia, acompanhado de saia midi plissada preta.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 72000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__1__819609a3.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58_1b730e87.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Preto",
+          "hex": "#141210"
+        }
+      ],
+      "variantStocks": {
+        "S__Preto": 2,
+        "M__Preto": 3,
+        "L__Preto": 2,
+        "XL__Preto": 2
+      },
+      "featured": true,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_listrado_organza",
+      "name": "Conjunto Listrado Organza",
+      "slug": "conjunto-listrado-organza",
+      "reference": "BF-010",
+      "description": "Conjunto estampado às riscas verdes e amarelas com corpete, mangas bufantes translúcidas, babado peplum e saia midi evasé.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 56000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__3__b63d3f66.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde & Amarelo",
+          "hex": "#4B8B46"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde & Amarelo": 2,
+        "M__Verde & Amarelo": 3,
+        "L__Verde & Amarelo": 2,
+        "XL__Verde & Amarelo": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_camisa_cetim_esmeralda",
+      "name": "Vestido Camisa Cetim",
+      "slug": "vestido-camisa-cetim",
+      "reference": "BF-011",
+      "description": "Vestido chemisier midi em cetim verde esmeralda com gola clássica, botões forrados ao longo da frente e cinto fino.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 45000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__5__7d1522f6.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__6__6533935e.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Esmeralda",
+          "hex": "#126646"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Esmeralda": 2,
+        "M__Verde Esmeralda": 3,
+        "L__Verde Esmeralda": 2,
+        "XL__Verde Esmeralda": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_halter_maxi_saia",
+      "name": "Conjunto Halter Maxi Saia",
+      "slug": "conjunto-halter-maxi-saia",
+      "reference": "BF-012",
+      "description": "Conjunto de duas peças em tafetá magenta vibrante com top frente-única e saia longa de cintura subida e volume elegante.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 68000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__7__f163ff31.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__8__56bd3333.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Fúcsia Magenta",
+          "hex": "#B81B66"
+        }
+      ],
+      "variantStocks": {
+        "S__Fúcsia Magenta": 2,
+        "M__Fúcsia Magenta": 3,
+        "L__Fúcsia Magenta": 2,
+        "XL__Fúcsia Magenta": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_midi_botoes_joia",
+      "name": "Vestido Midi Botões Joia",
+      "slug": "vestido-midi-botoes-joia",
+      "reference": "BF-013",
+      "description": "Vestido midi acetinado rosa pastel com alças em strass, botões brilhantes frontais e cinto fino a marcar a cintura.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 46000,
+      "promoPrice": 39000,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.58__9__a889bbcd.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Rosa Blush",
+          "hex": "#E6B7BE"
+        }
+      ],
+      "variantStocks": {
+        "S__Rosa Blush": 2,
+        "M__Rosa Blush": 3,
+        "L__Rosa Blush": 2,
+        "XL__Rosa Blush": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_blusa_echarpe_saia_branca",
+      "name": "Conjunto Blusa Écharpe & Saia Branca",
+      "slug": "conjunto-blusa-echarpe-saia-branca",
+      "reference": "BF-014",
+      "description": "Camisa verde escuro acetinada com gola écharpe longa e punhos estruturados, combinada com saia lápis branca.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 54000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__1__349766ac.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59_b3b52d19.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Escuro & Branco",
+          "hex": "#1B4B3A"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Escuro & Branco": 2,
+        "M__Verde Escuro & Branco": 3,
+        "L__Verde Escuro & Branco": 2,
+        "XL__Verde Escuro & Branco": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_plissado_cintura_joia",
+      "name": "Vestido Plissado Cintura Joia",
+      "slug": "vestido-plissado-cintura-joia",
+      "reference": "BF-015",
+      "description": "Vestido longo plissado em tecido acetinado com brilho verde floresta, manga comprida e dupla faixa com pedraria na cintura.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 69000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__2__d5626e9f.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__3__cbd16505.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Floresta",
+          "hex": "#1A4D38"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Floresta": 2,
+        "M__Verde Floresta": 3,
+        "L__Verde Floresta": 2,
+        "XL__Verde Floresta": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_fato_alfaiataria_linho_azul",
+      "name": "Fato Alfaiataria Linho Azul Celeste",
+      "slug": "fato-alfaiataria-linho-azul-celeste",
+      "reference": "BF-016",
+      "description": "Fato feminino em linho azul celeste composto por blazer transpassado de abotoamento duplo e calça pantalona fluida.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 65000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__4__aa38baf7.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__6__421e053a.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Azul Celeste",
+          "hex": "#7FA9C9"
+        }
+      ],
+      "variantStocks": {
+        "S__Azul Celeste": 2,
+        "M__Azul Celeste": 3,
+        "L__Azul Celeste": 2,
+        "XL__Azul Celeste": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_fato_alfaiataria_linho_bege",
+      "name": "Fato Alfaiataria Linho com Cinto",
+      "slug": "fato-alfaiataria-linho-com-cinto",
+      "reference": "BF-017",
+      "description": "Conjunto de linho bege neutro com blazer de lapela ampla, quatro bolsos aplicados, cinto fino contrastante e calça de perna larga.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 65000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__5__504b9519.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Bege Areia",
+          "hex": "#D8C7AF"
+        }
+      ],
+      "variantStocks": {
+        "S__Bege Areia": 2,
+        "M__Bege Areia": 3,
+        "L__Bege Areia": 2,
+        "XL__Bege Areia": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_linho_cintura_marcada",
+      "name": "Vestido Linho Cintura Marcada",
+      "slug": "vestido-linho-cintura-marcada",
+      "reference": "BF-018",
+      "description": "Vestido midi em linho branco puro com decote em V, mangas amplas e cintura estruturada em pregas verticais.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 44000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__7__917c11ea.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__8__7105ecf8.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Branco",
+          "hex": "#F6F4EF"
+        }
+      ],
+      "variantStocks": {
+        "S__Branco": 2,
+        "M__Branco": 3,
+        "L__Branco": 2,
+        "XL__Branco": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_gala_organza_volumosa",
+      "name": "Vestido Gala Organza Volumosa",
+      "slug": "vestido-gala-organza-volumosa",
+      "reference": "BF-019",
+      "description": "Vestido de gala em organza translúcida estruturada com gola drapeada ampla, mangas balão e saia volumosa balonê.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 75000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.59__9__4ed6bfeb.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00_65e46c91.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__1__c38c611a.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__2__6f8f7146.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Mostarda Oliva",
+          "hex": "#8F802B"
+        },
+        {
+          "name": "Verde Petróleo",
+          "hex": "#1E5B5E"
+        }
+      ],
+      "variantStocks": {
+        "S__Mostarda Oliva": 2,
+        "M__Mostarda Oliva": 3,
+        "L__Mostarda Oliva": 2,
+        "XL__Mostarda Oliva": 2,
+        "S__Verde Petróleo": 2,
+        "M__Verde Petróleo": 2,
+        "L__Verde Petróleo": 2,
+        "XL__Verde Petróleo": 1
+      },
+      "featured": true,
+      "isNew": true,
+      "stock": 16,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_blusa_echarpe_lantejoulas",
+      "name": "Conjunto Écharpe & Saia Lantejoulas",
+      "slug": "conjunto-echarpe-saia-lantejoulas",
+      "reference": "BF-020",
+      "description": "Blusa vermelha de manga comprida com gola écharpe fluida acompanhada de saia midi dourada em maxi lantejoulas.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 72000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__3__903dcb12.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__4__e623792f.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vermelho & Dourado",
+          "hex": "#B42228"
+        }
+      ],
+      "variantStocks": {
+        "S__Vermelho & Dourado": 2,
+        "M__Vermelho & Dourado": 3,
+        "L__Vermelho & Dourado": 2,
+        "XL__Vermelho & Dourado": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_curto_listrado_corpete",
+      "name": "Vestido Curto Listrado Corpete",
+      "slug": "vestido-curto-listrado-corpete",
+      "reference": "BF-021",
+      "description": "Vestido curto evasé às riscas com corpete estruturado em ponta, decote coração e mangas curtas bufantes.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 36000,
+      "promoPrice": 29500,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__5__da42114d.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__6__46fc64ee.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__7__86c7b561.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.51.00__8__488cca38.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Lima",
+          "hex": "#7FB343"
+        },
+        {
+          "name": "Vermelho",
+          "hex": "#C42B30"
+        },
+        {
+          "name": "Azul",
+          "hex": "#2F65A6"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Lima": 2,
+        "M__Verde Lima": 3,
+        "L__Verde Lima": 2,
+        "XL__Verde Lima": 2,
+        "S__Vermelho": 2,
+        "M__Vermelho": 2,
+        "L__Vermelho": 2,
+        "XL__Vermelho": 1,
+        "S__Azul": 2,
+        "M__Azul": 2,
+        "L__Azul": 2,
+        "XL__Azul": 1
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 23,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_drapeado_assimetrico",
+      "name": "Vestido Drapeado Assimétrico",
+      "slug": "vestido-drapeado-assimetrico",
+      "reference": "BF-022",
+      "description": "Vestido midi verde oliva de caimento fluido com decote em V, abertura frontal e drapeado cascata sobre os ombros e anca.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 49000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__5__5c93b7b1.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__6__6cd13027.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Oliva",
+          "hex": "#5D6E3D"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Oliva": 2,
+        "M__Verde Oliva": 3,
+        "L__Verde Oliva": 2,
+        "XL__Verde Oliva": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_franjas_estruturado",
+      "name": "Conjunto Franjas Estruturado",
+      "slug": "conjunto-franjas-estruturado",
+      "reference": "BF-023",
+      "description": "Conjunto estruturado vermelho com top cropped de alças esculturais e saia curta rodada com acabamento em franjas longas.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 54000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__7__627a9e4c.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__8__3f9c7457.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vermelho",
+          "hex": "#B92026"
+        }
+      ],
+      "variantStocks": {
+        "S__Vermelho": 2,
+        "M__Vermelho": 3,
+        "L__Vermelho": 2,
+        "XL__Vermelho": 2
+      },
+      "featured": false,
+      "isNew": true,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_plissado_assimetrico",
+      "name": "Conjunto Plissado Assimétrico",
+      "slug": "conjunto-plissado-assimetrico",
+      "reference": "BF-024",
+      "description": "Conjunto branco com textura plissada composto por top de alças largas e saia midi assimétrica em babados fluidos.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 48000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.56__9__4d0d90f1.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Branco",
+          "hex": "#F5F3EE"
+        }
+      ],
+      "variantStocks": {
+        "S__Branco": 2,
+        "M__Branco": 3,
+        "L__Branco": 2,
+        "XL__Branco": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_conjunto_blazer_organza_salvia",
+      "name": "Conjunto Blazer Organza",
+      "slug": "conjunto-blazer-organza",
+      "reference": "BF-025",
+      "description": "Sobreposição sofisticada em verde sálvia com casaco peplum acinturado de mangas em organza translúcida e laço frontal sobre saia fluida.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 64000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_13.50.57__1__ca9378a8.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Verde Sálvia",
+          "hex": "#889B87"
+        }
+      ],
+      "variantStocks": {
+        "S__Verde Sálvia": 2,
+        "M__Verde Sálvia": 3,
+        "L__Verde Sálvia": 2,
+        "XL__Verde Sálvia": 2
+      },
+      "featured": false,
+      "isNew": false,
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T14:57:55.443Z",
+      "updatedAt": "2026-12-20T14:57:55.443Z"
+    },
+    {
+      "id": "prod_vestido_azul_renda_floral",
+      "name": "Vestido Azul Renda Floral",
+      "slug": "vestido-azul-renda-floral",
+      "reference": "BF-026",
+      "description": "Vestido midi azul celeste em renda floral texturizada com bustier estruturado, alças de laço nos ombros, cinto de atar na cintura e flores 3D aplicadas.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 69000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.16_0ce1a9e4.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Azul Celeste",
+          "hex": "#6CA6E8"
+        }
+      ],
+      "variantStocks": {
+        "S__Azul Celeste": 2,
+        "M__Azul Celeste": 3,
+        "L__Azul Celeste": 2,
+        "XL__Azul Celeste": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": true,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_vestido_vermelho_drapeado_botoes",
+      "name": "Vestido Vermelho Drapeado Botões",
+      "slug": "vestido-vermelho-drapeado-botoes",
+      "reference": "BF-027",
+      "description": "Vestido longo vermelho rubi com decote em V emoldurado por botões forrados, cintura drapeada escultural e saia rodada de volume elegante.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 72000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__1__fdac4f89.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__2__8a593aaa.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Vermelho Rubi",
+          "hex": "#B81D2B"
+        }
+      ],
+      "variantStocks": {
+        "S__Vermelho Rubi": 2,
+        "M__Vermelho Rubi": 3,
+        "L__Vermelho Rubi": 2,
+        "XL__Vermelho Rubi": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": true,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_conjunto_alfaiataria_preto_pedraria",
+      "name": "Conjunto Alfaiataria Preto Pedraria",
+      "slug": "conjunto-alfaiataria-preto-pedraria",
+      "reference": "BF-028",
+      "description": "Conjunto de luxo em preto composto por camisa estruturada com gola bordada em cristais, gravata combinando repleta de pedraria e calça pantalona de cintura subida.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 78000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__4__7013f13d.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__5__26c22991.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Preto Ônix",
+          "hex": "#141416"
+        }
+      ],
+      "variantStocks": {
+        "S__Preto Ônix": 2,
+        "M__Preto Ônix": 3,
+        "L__Preto Ônix": 2,
+        "XL__Preto Ônix": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": true,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_conjunto_mostarda_manga_bufante",
+      "name": "Conjunto Mostarda Manga Bufante",
+      "slug": "conjunto-mostarda-manga-bufante",
+      "reference": "BF-029",
+      "description": "Conjunto de duas peças em amarelo mostarda com top cropped franzido de mangas bufantes e saia longa rodada de cós alto estruturado.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 62000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__6__60799da2.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17__7__12bebf66.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Amarelo Mostarda",
+          "hex": "#D99B26"
+        }
+      ],
+      "variantStocks": {
+        "S__Amarelo Mostarda": 2,
+        "M__Amarelo Mostarda": 3,
+        "L__Amarelo Mostarda": 2,
+        "XL__Amarelo Mostarda": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": false,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_vestido_azul_plissado_floral",
+      "name": "Vestido Azul Plissado Floral",
+      "slug": "vestido-azul-plissado-floral",
+      "reference": "BF-030",
+      "description": "Vestido midi azul sereno sem alças de corpete ajustado, cintura baixa e saia plissada fluida decorada com flores 3D na barra.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 66000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.17_4ecfb34e.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Azul Sereno",
+          "hex": "#7AA7F0"
+        }
+      ],
+      "variantStocks": {
+        "S__Azul Sereno": 2,
+        "M__Azul Sereno": 3,
+        "L__Azul Sereno": 2,
+        "XL__Azul Sereno": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": false,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_conjunto_rose_laco_saia_floral",
+      "name": "Conjunto Rosé Laço & Saia Floral",
+      "slug": "conjunto-rose-laco-saia-floral",
+      "reference": "BF-031",
+      "description": "Conjunto romântico com blusa peplum rosé de brilho sutil, gola de laço e mangas balão, combinada com saia longa branca de estampa floral delicada.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 64000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.18__1__18adf7b6.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Rosé & Branco",
+          "hex": "#B88488"
+        }
+      ],
+      "variantStocks": {
+        "S__Rosé & Branco": 2,
+        "M__Rosé & Branco": 3,
+        "L__Rosé & Branco": 2,
+        "XL__Rosé & Branco": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": false,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_conjunto_branco_folhas_folhos",
+      "name": "Conjunto Branco Folhas & Folhos",
+      "slug": "conjunto-branco-folhas-folhos",
+      "reference": "BF-032",
+      "description": "Conjunto leve em branco com estampa de folhas azul marinho, composto por camisa fluida de mangas compridas e minissaia rodada em camadas de folhos.",
+      "categoryId": "cat_conjuntos",
+      "categoryName": "Conjuntos",
+      "price": 48000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.18__2__2364d2cf.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Branco & Azul Marinho",
+          "hex": "#F2F4F8"
+        }
+      ],
+      "variantStocks": {
+        "S__Branco & Azul Marinho": 2,
+        "M__Branco & Azul Marinho": 3,
+        "L__Branco & Azul Marinho": 2,
+        "XL__Branco & Azul Marinho": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": false,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    },
+    {
+      "id": "prod_vestido_amarelo_solar_texturizado",
+      "name": "Vestido Amarelo Solar Texturizado",
+      "slug": "vestido-amarelo-solar-texturizado",
+      "reference": "BF-033",
+      "description": "Vestido midi em amarelo solar com tecido texturizado leve, decote coração, mangas bufantes esculturais e saia ampla de movimento elegante.",
+      "categoryId": "cat_vestidos",
+      "categoryName": "Vestidos",
+      "price": 59000,
+      "promoPrice": null,
+      "images": [
+        "/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.54.18_8deddb87.jpeg"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        {
+          "name": "Amarelo Solar",
+          "hex": "#EAB308"
+        }
+      ],
+      "variantStocks": {
+        "S__Amarelo Solar": 2,
+        "M__Amarelo Solar": 3,
+        "L__Amarelo Solar": 2,
+        "XL__Amarelo Solar": 2
+      },
+      "stock": 9,
+      "lowStockThreshold": 4,
+      "featured": false,
+      "isNew": true,
+      "published": true,
+      "soldCount": 0,
+      "createdAt": "2026-12-20T15:59:09.454Z",
+      "updatedAt": "2026-12-20T15:59:09.454Z"
+    }
+  ],
+  "orders": [],
+  "customers": [],
+  "messages": [],
+  "subscribers": [],
+  "settings": {
+    "storeName": "Boutique Bruna Fashion",
+    "tagline": "Elegância · Exclusividade · Estilo",
+    "phone": "",
+    "whatsapp": "+244937784236",
+    "email": "Judithcarmemb@gmail.com",
+    "address": "Talatona Logística",
+    "city": "Talatona, Luanda",
+    "openingHours": "",
+    "instagramUrl": "https://www.instagram.com/boutiquebrunafashion?jplx=MTN2ZTAwMWhpdTRodw==",
+    "facebookUrl": "https://www.facebook.com/share/1M4c2yoVoY/?mibextid=wwXIfr",
+    "tiktokUrl": "https://www.tiktok.com/@boutiquebrunafashion?_r=1&_t=ZS-9CO1wSrs9zA",
+    "youtubeUrl": "",
+    "aboutTitle": "A Arte da Elegância Feminina",
+    "aboutText": "A Boutique Bruna Fashion — Fashion Elegance nasceu com o propósito de celebrar a sofisticação, a confiança e a autenticidade da mulher angolana. Cada peça é cuidadosamente selecionada para unir corte impecável, tecidos nobres e detalhes atemporais — do quotidiano executivo às ocasiões mais memoráveis.",
+    "deliveryNote": "Entregas em Angola. Após registar a sua encomenda, a nossa equipa entrará em contacto para confirmar a entrega. Nenhum pagamento é processado nesta plataforma nesta fase.",
+    "updatedAt": "2026-12-20T15:04:03.699Z"
+  }
+}

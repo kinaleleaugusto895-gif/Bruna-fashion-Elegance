@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-obsidian: #080706;
+  --color-obsidian-soft: #120f0c;
+  --color-obsidian-card: #16120e;
+  --color-champagne: #d4af6a;
+  --color-champagne-light: #e7cb8f;
+  --color-champagne-dark: #a88342;
+  --color-cream: #f5efe6;
+  --color-cream-muted: #c8bda9;
+  --color-plum: #9e2a5c;
+  --color-plum-light: #b83b72;
+}
+
+@layer base {
+  html {
+    background-color: #080706;
+    color: #f5efe6;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #080706;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.gold-text-gradient {
+  background: linear-gradient(135deg, #f0d8a1 0%, #d4af6a 45%, #b1863f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-btn-gradient {
+  background: linear-gradient(135deg, #e7cb8f 0%, #d4af6a 50%, #b88c46 100%);
+  color: #120e08;
+}
+
+.gold-btn-gradient:hover {
+  background: linear-gradient(135deg, #f2dca8 0%, #dfb974 50%, #c6984d 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0a08;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a2e1d;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b5230;
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.hero-kenburns {
+  animation: heroKenBurns 8s ease-out forwards;
+}
+
+@keyframes introFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes introScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes introDrawRing {
+  0% {
+    stroke-dashoffset: 620;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes introSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes introSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes introHaloBreathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+@keyframes introMoteFloat {
+  0% {
+    transform: translate3d(0, 16px, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, -140px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes introLineExpand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes introGoldShimmer {
+  0% {
+    background-position: -180% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+@keyframes introBtnSweep {
+  0%, 60% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes introSilkSweep {
+  0%, 100% {
+    transform: translate3d(-12%, 0, 0) rotate(-14deg);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(12%, 0, 0) rotate(-14deg);
+    opacity: 0.34;
+  }
+}
+
+.intro-crest-in {
+  animation: introScaleIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.intro-draw-ring {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  animation: introDrawRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.intro-spin-slow {
+  animation: introSpinSlow 38s linear infinite;
+}
+
+.intro-spin-reverse {
+  animation: introSpinReverse 28s linear infinite;
+}
+
+.intro-halo {
+  animation: introHaloBreathe 5.2s ease-in-out infinite;
+}
+
+.intro-mote {
+  animation: introMoteFloat var(--mote-dur, 7s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+.intro-silk {
+  animation: introSilkSweep 11s ease-in-out infinite;
+}
+
+.intro-line-expand {
+  animation: introLineExpand 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.intro-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #c89d50 0%,
+    #f2dca8 32%,
+    #fff4d4 50%,
+    #d4af6a 68%,
+    #a88342 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: introGoldShimmer 4.8s linear 0.9s infinite;
+}
+
+.intro-reveal-1 {
+  animation: introFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.intro-reveal-2 {
+  animation: introFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.62s both;
+}
+
+.intro-reveal-3 {
+  animation: introFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.88s both;
+}
+
+.intro-reveal-4 {
+  animation: introFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.08s both;
+}
+
+.intro-btn-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: introBtnSweep 4s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+
+/* Sumptuous pleated velvet atelier curtains */
+.curtain-panel-left {
+  background-color: #090708;
+  background-image:
+    linear-gradient(90deg, rgba(8, 6, 7, 0.65) 0%, rgba(24, 14, 18, 0.25) 75%, rgba(212, 175, 106, 0.22) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.62) 0px,
+      rgba(48, 22, 34, 0.45) 22px,
+      rgba(92, 36, 56, 0.24) 38px,
+      rgba(22, 13, 17, 0.58) 54px,
+      rgba(0, 0, 0, 0.72) 68px
+    );
+  box-shadow:
+    inset -28px 0 46px rgba(0, 0, 0, 0.65),
+    12px 0 38px rgba(0, 0, 0, 0.75);
+}
+
+.curtain-panel-right {
+  background-color: #090708;
+  background-image:
+    linear-gradient(270deg, rgba(8, 6, 7, 0.65) 0%, rgba(24, 14, 18, 0.25) 75%, rgba(212, 175, 106, 0.22) 100%),
+    repeating-linear-gradient(
+      270deg,
+      rgba(0, 0, 0, 0.62) 0px,
+      rgba(48, 22, 34, 0.45) 22px,
+      rgba(92, 36, 56, 0.24) 38px,
+      rgba(22, 13, 17, 0.58) 54px,
+      rgba(0, 0, 0, 0.72) 68px
+    );
+  box-shadow:
+    inset 28px 0 46px rgba(0, 0, 0, 0.65),
+    -12px 0 38px rgba(0, 0, 0, 0.75);
+}
+
+/* Soft horizontal gold shimmer along curtain pleats */
+.curtain-sheen-left {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 106, 0.08) 65%,
+    rgba(242, 220, 168, 0.26) 94%,
+    rgba(255, 240, 200, 0.48) 100%
+  );
+}
+
+.curtain-sheen-right {
+  background: linear-gradient(
+    270deg,
+    transparent 0%,
+    rgba(212, 175, 106, 0.08) 65%,
+    rgba(242, 220, 168, 0.26) 94%,
+    rgba(255, 240, 200, 0.48) 100%
+  );
+}
+
+@keyframes introSeamFlash {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.4);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translateX(-50%) scaleX(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(3.8);
+  }
+}
+
+.intro-seam-flash {
+  animation: introSeamFlash 1.1s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

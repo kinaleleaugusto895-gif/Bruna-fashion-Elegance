@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado da cliente com dados pessoais e endereço de entrega em Angola.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "province": { "type": "string", "maxLength": 80 },
+        "municipality": { "type": "string", "maxLength": 80 },
+        "neighborhood": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 260 },
+        "role": { "type": "string", "enum": ["customer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "Produto guardado nos favoritos da cliente.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Artigo persistente no carrinho da cliente autenticada.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "reference": { "type": "string", "maxLength": 64 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "size": { "type": "string", "maxLength": 32 },
+        "color": { "type": "string", "maxLength": 48 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "size", "color", "quantity", "unitPrice", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Categoria do catálogo da Boutique Bruna Fashion.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "iconKey": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 240 },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "iconKey", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Produto do catálogo com preços em Kz, variantes e controlo de stock.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "reference": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "maxLength": 60 },
+        "price": { "type": "number" },
+        "promoPrice": { "type": "number" },
+        "images": { "type": "array" },
+        "sizes": { "type": "array" },
+        "colors": { "type": "array" },
+        "variantStocks": { "type": "object" },
+        "stock": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "soldCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "reference", "description", "categoryId", "categoryName", "price", "images", "sizes", "colors", "variantStocks", "stock", "lowStockThreshold", "published", "featured", "isNew", "soldCount", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Encomenda registada (sem pagamento integrado nesta fase).",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "pattern": "^BF-[0-9]{4}-[A-Z0-9]{4,8}$", "maxLength": 20 },
+        "clientRequestId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "isGuest": { "type": "boolean" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "province": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "municipality": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 260 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "internalNotes": { "type": "string", "maxLength": 600 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Recebida", "Em preparação", "Pronta para envio", "Em trânsito", "Entregue", "Cancelada"]
+        },
+        "stockDeducted": { "type": "boolean" },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "clientRequestId", "isGuest", "customerName", "phone", "province", "municipality", "neighborhood", "address", "items", "subtotal", "total", "status", "stockDeducted", "statusHistory", "createdAt", "updatedAt"]
+    },
+    "OrderLookup": {
+      "title": "OrderLookup",
+      "description": "Resumo público sem dados pessoais para consulta do estado da encomenda por código.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "pattern": "^BF-[0-9]{4}-[A-Z0-9]{4,8}$", "maxLength": 20 },
+        "status": {
+          "type": "string",
+          "enum": ["Recebida", "Em preparação", "Pronta para envio", "Em trânsito", "Entregue", "Cancelada"]
+        },
+        "itemCount": { "type": "integer" },
+        "total": { "type": "number" },
+        "province": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "status", "itemCount", "total", "province", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Configurações públicas de contacto e institucionais editáveis pelo administrador.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 260 },
+        "city": { "type": "string", "maxLength": 100 },
+        "openingHours": { "type": "string", "maxLength": 200 },
+        "instagramUrl": { "type": "string", "maxLength": 240 },
+        "facebookUrl": { "type": "string", "maxLength": 240 },
+        "tiktokUrl": { "type": "string", "maxLength": 240 },
+        "youtubeUrl": { "type": "string", "maxLength": 240 },
+        "aboutTitle": { "type": "string", "maxLength": 160 },
+        "aboutText": { "type": "string", "maxLength": 2000 },
+        "deliveryNote": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "tagline", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Mensagem enviada através do formulário de contactos.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "read", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Subscritora de novidades da Boutique Bruna Fashion.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Lista interna de UIDs com permissões de administrador (apenas leitura/gestão pela consola)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Perfis privados das clientes registadas."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "FavoriteItem" },
+      "description": "Produtos favoritos da cliente."
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "CartItem" },
+      "description": "Carrinho sincronizado da cliente autenticada."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "Category" },
+      "description": "Categorias do catálogo."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "Product" },
+      "description": "Produtos da boutique com preços em Kz e inventário."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "Order" },
+      "description": "Encomendas realizadas (autenticadas ou convidadas)."
+    },
+    "/orderLookups/{orderNumber}": {
+      "schema": { "$ref": "OrderLookup" },
+      "description": "Índice público sem PII para consulta do estado de encomenda."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "StoreSettings" },
+      "description": "Configurações institucionais e contactos da loja."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "ContactMessage" },
+      "description": "Mensagens recebidas pelo formulário de contacto."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "NewsletterSubscriber" },
+      "description": "Inscrições na newsletter de novidades."
+    }
+  }
+}

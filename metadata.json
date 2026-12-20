@@ -1,0 +1,6 @@
+{
+  "name": "Boutique Bruna Fashion",
+  "description": "Loja online premium da Boutique Bruna Fashion — Fashion Elegance. Catálogo dinâmico, carrinho persistente, encomendas sem pagamento integrado, área do cliente e painel administrativo protegido.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
