@@ -15,6 +15,7 @@ import { ADMIN_EMAIL, auth } from '../lib/firebase';
 import { isValidRasterDataUrl } from '../lib/imageUpload';
 import {
   deleteProduct as deleteFirestoreProduct,
+  fetchProductById as fetchFirestoreProductById,
   fetchProducts as fetchFirestoreProducts,
   fetchUserOrders,
   lookupOrderStatus,
@@ -29,6 +30,7 @@ import {
   overlayPatchProduct,
   overlayUpsertProduct,
 } from './productOverlay';
+import { toMs } from '../lib/format';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 
@@ -171,7 +173,7 @@ export async function fetchStoreSettingsApi(): Promise<StoreSettings> {
   }
 }
 
-function isFirebaseAdminSignedIn(): boolean {
+export function isFirebaseAdminSignedIn(): boolean {
   const u = auth.currentUser;
   return Boolean(u && u.emailVerified && u.email === ADMIN_EMAIL);
 }
@@ -184,35 +186,51 @@ async function fetchFirestoreCatalogProducts(includeUnpublished: boolean): Promi
   }
 }
 
+function mergeBaseAndFirestore(
+  baseProducts: Product[],
+  firestoreProducts: Product[],
+  options: { onlyPublished?: boolean } = {},
+): Product[] {
+  const byId = new Map<string, Product>();
+  for (const p of baseProducts) {
+    if (p?.id) byId.set(p.id, p);
+  }
+  // Firestore always wins for shared live state across Dev, Shared, and Vercel links.
+  for (const p of firestoreProducts) {
+    if (p?.id) byId.set(p.id, p);
+  }
+  const merged = mergeProductsWithOverlay(Array.from(byId.values()), options);
+  return merged.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+}
+
 export async function fetchCatalogApi(): Promise<{ categories: Category[]; products: Product[] }> {
   try {
-    const data = await requestJson<{
-      categories: Category[];
-      products: Product[];
-      serverlessReadOnly?: boolean;
-    }>('/api/store/catalog', {
-      cache: 'no-store',
-    });
+    const [data, fsProducts] = await Promise.all([
+      requestJson<{
+        categories: Category[];
+        products: Product[];
+        serverlessReadOnly?: boolean;
+      }>('/api/store/catalog', {
+        cache: 'no-store',
+      }),
+      fetchFirestoreCatalogProducts(false),
+    ]);
     if (data && Array.isArray(data.categories) && Array.isArray(data.products)) {
-      if (data.serverlessReadOnly) {
-        const fsProducts = await fetchFirestoreCatalogProducts(false);
-        return {
-          categories: data.categories,
-          products: mergeProductsWithOverlay([...data.products, ...fsProducts], {
-            onlyPublished: true,
-          }),
-        };
-      }
-      return data;
+      return {
+        categories: data.categories,
+        products: mergeBaseAndFirestore(data.products, fsProducts, { onlyPublished: true }),
+      };
     }
     throw new Error('Formato de catálogo inválido.');
   } catch (err) {
-    const snap = await fetchPublicSnapshot();
-    if (snap) {
-      const fsProducts = await fetchFirestoreCatalogProducts(false);
+    const [snap, fsProducts] = await Promise.all([
+      fetchPublicSnapshot(),
+      fetchFirestoreCatalogProducts(false),
+    ]);
+    if (snap || fsProducts.length > 0) {
       return {
-        categories: snap.categories,
-        products: mergeProductsWithOverlay([...snap.products, ...fsProducts], {
+        categories: snap?.categories || [],
+        products: mergeBaseAndFirestore(snap?.products || [], fsProducts, {
           onlyPublished: true,
         }),
       };
@@ -222,8 +240,17 @@ export async function fetchCatalogApi(): Promise<{ categories: Category[]; produ
 }
 
 export async function fetchProductByIdApi(productId: string): Promise<Product | null> {
+  // Check live Firestore first so edits & newly published items resolve identically on every link
   try {
-    const prod = await requestJson<Product>(`/api/store/products/${encodeURIComponent(productId)}`);
+    const live = await fetchFirestoreProductById(productId);
+    if (live) return live.published ? live : null;
+  } catch {
+    // Continue to API / snapshot fallback
+  }
+  try {
+    const prod = await requestJson<Product>(`/api/store/products/${encodeURIComponent(productId)}`, {
+      cache: 'no-store',
+    });
     if (prod && prod.id) return prod;
     return null;
   } catch (err) {
@@ -452,26 +479,29 @@ export interface AdminOverviewData {
 }
 
 export async function fetchAdminOverviewApi(token: string): Promise<AdminOverviewData> {
-  const data = await requestJson<AdminOverviewData>('/api/admin/overview', {
-    token,
-    cache: 'no-store',
-  });
-  if (data.serverlessReadOnly) {
-    const fsProducts = isFirebaseAdminSignedIn()
-      ? await fetchFirestoreCatalogProducts(true)
-      : await fetchFirestoreCatalogProducts(false);
-    return {
-      ...data,
-      products: mergeProductsWithOverlay([...(data.products || []), ...fsProducts]),
-    };
-  }
-  return data;
+  const [data, fsProducts] = await Promise.all([
+    requestJson<AdminOverviewData>('/api/admin/overview', {
+      token,
+      cache: 'no-store',
+    }),
+    fetchFirestoreCatalogProducts(isFirebaseAdminSignedIn()),
+  ]);
+  return {
+    ...data,
+    products: mergeBaseAndFirestore(data.products || [], fsProducts),
+  };
 }
 
 export async function uploadProductImageApi(
   token: string,
   dataUrl: string,
 ): Promise<{ url: string; storage?: 'server' | 'inline' }> {
+  // When global Firestore sync is active, keep the compact compressed data URL
+  // directly so images load identically across Dev, Shared, Vercel, and mobile
+  // instead of pointing to a single container's local /uploads/ disk path.
+  if (isFirebaseAdminSignedIn() && isValidRasterDataUrl(dataUrl)) {
+    return { url: dataUrl, storage: 'inline' };
+  }
   try {
     return await requestJson<{ url: string; storage?: 'server' | 'inline' }>('/api/admin/upload', {
       method: 'POST',
@@ -489,18 +519,26 @@ export async function uploadProductImageApi(
   }
 }
 
+export type SavedProductResult = Product & { syncedGlobal?: boolean };
 type EphemeralProductResponse = Product & { ephemeral?: boolean; partial?: boolean };
 
-async function mirrorProductToFirestoreIfAdmin(product: Product): Promise<void> {
-  if (!isFirebaseAdminSignedIn()) return;
-  try {
-    // Skip Firestore mirror if inline images push doc near Firestore's 1 MB limit
-    const estimatedSize = JSON.stringify(product).length;
-    if (estimatedSize > 850_000) return;
-    await saveFirestoreProduct(product);
-  } catch {
-    // Non-blocking mirror: product remains saved in local overlay
+const MAX_FIRESTORE_PRODUCT_BYTES = 900_000;
+
+async function writeProductToFirestoreStrict(product: Product): Promise<string> {
+  const estimatedSize = JSON.stringify(product).length;
+  if (estimatedSize > MAX_FIRESTORE_PRODUCT_BYTES) {
+    throw new Error(
+      'As fotografias deste produto são demasiado pesadas para sincronização global (máx. ~850 KB no total). Remova uma foto ou escolha imagens mais leves.',
+    );
   }
+  return saveFirestoreProduct(product);
+}
+
+export async function syncProductToFirestoreApi(product: Product): Promise<void> {
+  if (!isFirebaseAdminSignedIn()) {
+    throw new Error('Inicie sessão com a conta Google administradora para ativar a sincronização global.');
+  }
+  await writeProductToFirestoreStrict(product);
 }
 
 function buildLocalFallbackProduct(
@@ -520,7 +558,8 @@ function buildLocalFallbackProduct(
 export async function saveProductApi(
   token: string,
   product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-): Promise<Product> {
+): Promise<SavedProductResult> {
+  let saved: Product;
   try {
     const res = product.id
       ? await requestJson<EphemeralProductResponse>(
@@ -538,25 +577,31 @@ export async function saveProductApi(
         });
     if (res.ephemeral) {
       const { ephemeral: _e, partial: _p, ...cleanProduct } = res;
+      saved = cleanProduct;
       overlayUpsertProduct(cleanProduct);
-      await mirrorProductToFirestoreIfAdmin(cleanProduct);
-      return cleanProduct;
+    } else {
+      saved = res;
     }
-    return res;
   } catch (err) {
     if (!isApiUnavailableError(err)) throw err;
-    const localProd = buildLocalFallbackProduct(product);
-    overlayUpsertProduct(localProd);
-    await mirrorProductToFirestoreIfAdmin(localProd);
-    return localProd;
+    saved = buildLocalFallbackProduct(product);
+    overlayUpsertProduct(saved);
   }
+
+  if (isFirebaseAdminSignedIn()) {
+    await writeProductToFirestoreStrict(saved);
+    return { ...saved, syncedGlobal: true };
+  }
+  return { ...saved, syncedGlobal: false };
 }
 
 export async function toggleProductPublishedApi(
   token: string,
   productId: string,
   published: boolean,
-): Promise<Product> {
+  currentProduct?: Product,
+): Promise<SavedProductResult> {
+  let updated: Product;
   try {
     const res = await requestJson<EphemeralProductResponse>(
       `/api/admin/products/${encodeURIComponent(productId)}/publish`,
@@ -570,19 +615,30 @@ export async function toggleProductPublishedApi(
       const { ephemeral: _e, partial, ...clean } = res;
       if (partial) {
         overlayPatchProduct(productId, { published, updatedAt: clean.updatedAt });
+        updated = currentProduct
+          ? { ...currentProduct, published, updatedAt: clean.updatedAt }
+          : (clean as Product);
       } else {
         overlayUpsertProduct(clean);
-        await mirrorProductToFirestoreIfAdmin(clean);
+        updated = clean;
       }
-      return clean;
+    } else {
+      updated = res;
     }
-    return res;
   } catch (err) {
     if (!isApiUnavailableError(err)) throw err;
     const now = new Date().toISOString();
     overlayPatchProduct(productId, { published, updatedAt: now });
-    return { id: productId, published, updatedAt: now } as Product;
+    updated = currentProduct
+      ? { ...currentProduct, published, updatedAt: now }
+      : ({ id: productId, published, updatedAt: now } as Product);
   }
+
+  if (isFirebaseAdminSignedIn() && updated.name) {
+    await writeProductToFirestoreStrict(updated);
+    return { ...updated, syncedGlobal: true };
+  }
+  return { ...updated, syncedGlobal: false };
 }
 
 export async function adjustProductStockApi(
@@ -590,7 +646,9 @@ export async function adjustProductStockApi(
   productId: string,
   variantStocks: Record<string, number>,
   stock?: number,
-): Promise<Product> {
+  currentProduct?: Product,
+): Promise<SavedProductResult> {
+  let updated: Product;
   try {
     const res = await requestJson<EphemeralProductResponse>(
       `/api/admin/products/${encodeURIComponent(productId)}/stock`,
@@ -608,13 +666,21 @@ export async function adjustProductStockApi(
           stock: clean.stock,
           updatedAt: clean.updatedAt,
         });
+        updated = currentProduct
+          ? {
+              ...currentProduct,
+              variantStocks: clean.variantStocks,
+              stock: clean.stock,
+              updatedAt: clean.updatedAt,
+            }
+          : (clean as Product);
       } else {
         overlayUpsertProduct(clean);
-        await mirrorProductToFirestoreIfAdmin(clean);
+        updated = clean;
       }
-      return clean;
+    } else {
+      updated = res;
     }
-    return res;
   } catch (err) {
     if (!isApiUnavailableError(err)) throw err;
     const now = new Date().toISOString();
@@ -623,8 +689,16 @@ export async function adjustProductStockApi(
         ? Object.values(variantStocks).reduce((acc, q) => acc + Math.max(0, Math.round(q)), 0)
         : Math.max(0, Math.round(stock ?? 0));
     overlayPatchProduct(productId, { variantStocks, stock: total, updatedAt: now });
-    return { id: productId, variantStocks, stock: total, updatedAt: now } as Product;
+    updated = currentProduct
+      ? { ...currentProduct, variantStocks, stock: total, updatedAt: now }
+      : ({ id: productId, variantStocks, stock: total, updatedAt: now } as Product);
   }
+
+  if (isFirebaseAdminSignedIn() && updated.name) {
+    await writeProductToFirestoreStrict(updated);
+    return { ...updated, syncedGlobal: true };
+  }
+  return { ...updated, syncedGlobal: false };
 }
 
 export async function deleteProductApi(token: string, productId: string): Promise<void> {
@@ -638,16 +712,14 @@ export async function deleteProductApi(token: string, productId: string): Promis
     );
     if (res?.ephemeral) {
       overlayDeleteProduct(productId);
-      if (isFirebaseAdminSignedIn()) {
-        await deleteFirestoreProduct(productId).catch(() => {});
-      }
     }
   } catch (err) {
     if (!isApiUnavailableError(err)) throw err;
     overlayDeleteProduct(productId);
-    if (isFirebaseAdminSignedIn()) {
-      await deleteFirestoreProduct(productId).catch(() => {});
-    }
+  }
+
+  if (isFirebaseAdminSignedIn()) {
+    await deleteFirestoreProduct(productId);
   }
 }
 

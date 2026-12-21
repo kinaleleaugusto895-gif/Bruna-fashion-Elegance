@@ -1,20 +1,25 @@
 import React, { useRef, useState } from 'react';
 import {
+  Cloud,
   Eye,
   EyeOff,
   Loader2,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
 import { BRAND_IMAGES } from '../../lib/constants';
 import { formatKz, slugify, variantKey } from '../../lib/format';
+import { ADMIN_EMAIL } from '../../lib/firebase';
 import { prepareImageForUpload } from '../../lib/imageUpload';
 import {
   deleteProductApi,
   saveProductApi,
+  syncProductToFirestoreApi,
   toggleProductPublishedApi,
   uploadProductImageApi,
 } from '../../services/apiClient';
@@ -44,6 +49,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   onChanged,
   notify,
 }) => {
+  const { user, signInWithGoogle } = useStore();
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [sizesText, setSizesText] = useState('S, M, L, XL');
   const [colors, setColors] = useState<ProductColor[]>([{ name: 'Preto', hex: '#141210' }]);
@@ -54,7 +60,55 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [connectingSync, setConnectingSync] = useState(false);
+  const [syncingAll, setSyncingAll] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const globalSyncActive = Boolean(user && user.emailVerified && user.email === ADMIN_EMAIL);
+
+  const handleEnableGlobalSync = async () => {
+    setConnectingSync(true);
+    try {
+      await signInWithGoogle();
+      await onChanged();
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Não foi possível ligar a conta Google administradora.',
+        'error',
+      );
+    } finally {
+      setConnectingSync(false);
+    }
+  };
+
+  const handleSyncCatalogGlobal = async () => {
+    setSyncingAll(true);
+    let synced = 0;
+    let skipped = 0;
+    try {
+      for (const p of products) {
+        try {
+          await syncProductToFirestoreApi(p);
+          synced += 1;
+        } catch {
+          skipped += 1;
+        }
+      }
+      await onChanged();
+      if (synced > 0 && skipped === 0) {
+        notify(`${synced} produto(s) sincronizado(s) com todos os links da loja.`, 'success');
+      } else if (synced > 0) {
+        notify(
+          `${synced} sincronizado(s). ${skipped} ignorado(s) por tamanho de imagem ou validação.`,
+          'info',
+        );
+      } else {
+        notify('Não foi possível sincronizar os produtos. Confirme a conta Google administradora.', 'error');
+      }
+    } finally {
+      setSyncingAll(false);
+    }
+  };
 
   const openCreate = () => {
     const firstCat = categories[0];
@@ -212,7 +266,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
 
     setSaving(true);
     try {
-      await saveProductApi(adminToken, {
+      const saved = await saveProductApi(adminToken, {
         id: editing.id,
         name: editing.name.trim(),
         slug: slugify(editing.name),
@@ -238,12 +292,21 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
       });
       await onChanged();
       setEditing(null);
-      notify(
-        editing.published
-          ? 'Produto guardado e publicado na loja.'
-          : 'Produto guardado como oculto.',
-        'success',
-      );
+      if (saved.syncedGlobal) {
+        notify(
+          editing.published
+            ? 'Produto publicado e atualizado em todos os links da loja.'
+            : 'Produto guardado e sincronizado em todos os links.',
+          'success',
+        );
+      } else {
+        notify(
+          editing.published
+            ? 'Guardado neste ambiente. Ative a sincronização global acima para atualizar todos os links.'
+            : 'Produto guardado como oculto neste ambiente.',
+          'info',
+        );
+      }
     } catch (err) {
       notify(
         err instanceof Error
@@ -260,14 +323,23 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
     setTogglingId(p.id);
     const nextPublished = !p.published;
     try {
-      await toggleProductPublishedApi(adminToken, p.id, nextPublished);
+      const updated = await toggleProductPublishedApi(adminToken, p.id, nextPublished, p);
       await onChanged();
-      notify(
-        nextPublished
-          ? `"${p.name}" publicado na loja online.`
-          : `"${p.name}" ocultado da loja online.`,
-        'success',
-      );
+      if (updated.syncedGlobal) {
+        notify(
+          nextPublished
+            ? `"${p.name}" publicado em todos os links da loja.`
+            : `"${p.name}" ocultado em todos os links da loja.`,
+          'success',
+        );
+      } else {
+        notify(
+          nextPublished
+            ? `"${p.name}" publicado neste ambiente. Ative a sincronização global para todos os links.`
+            : `"${p.name}" ocultado neste ambiente.`,
+          'info',
+        );
+      }
     } catch (err) {
       notify(
         err instanceof Error ? err.message : 'Não foi possível alterar o estado de publicação.',
@@ -307,6 +379,45 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
           <Plus className="w-4 h-4" />
           Novo Produto
         </button>
+      </div>
+
+      {/* Global cross-link Firestore sync bar */}
+      <div
+        className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
+          globalSyncActive
+            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+            : 'bg-[#120F0C] border-[#D4AF6A]/40 text-[#E7CB8F]'
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <Cloud className="w-4 h-4 shrink-0" />
+          <span>
+            {globalSyncActive
+              ? 'Sincronização global ativa — ao publicar, o produto aparece imediatamente em todos os links.'
+              : `Para atualizar todos os links e dispositivos ao publicar, ligue a conta Google administradora (${ADMIN_EMAIL}).`}
+          </span>
+        </div>
+        {globalSyncActive ? (
+          <button
+            type="button"
+            disabled={syncingAll}
+            onClick={handleSyncCatalogGlobal}
+            className="px-3.5 py-1.5 rounded-full border border-emerald-400/45 text-[11px] font-semibold inline-flex items-center gap-1.5 hover:bg-emerald-500/15 cursor-pointer disabled:opacity-50"
+          >
+            {syncingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            {syncingAll ? 'A sincronizar...' : 'Sincronizar Tudo'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={connectingSync}
+            onClick={handleEnableGlobalSync}
+            className="gold-btn-gradient px-4 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            {connectingSync && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {connectingSync ? 'A ligar...' : 'Ativar Sincronização Global'}
+          </button>
+        )}
       </div>
 
       {/* Product Editor Panel */}

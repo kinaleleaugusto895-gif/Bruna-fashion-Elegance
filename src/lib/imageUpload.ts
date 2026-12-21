@@ -111,10 +111,10 @@ export async function prepareImageForUpload(file: File): Promise<string> {
   // Progressive compression passes so smartphone photos become fast, crisp, and
   // fit safely within both Express /uploads and serverless/inline storage limits.
   const passes: Array<{ maxDim: number; quality: number }> = [
-    { maxDim: 1280, quality: 0.82 },
-    { maxDim: 1120, quality: 0.76 },
-    { maxDim: 960, quality: 0.7 },
-    { maxDim: 800, quality: 0.62 },
+    { maxDim: 1080, quality: 0.78 },
+    { maxDim: 920, quality: 0.72 },
+    { maxDim: 800, quality: 0.65 },
+    { maxDim: 680, quality: 0.58 },
   ];
 
   let candidate = rawDataUrl;
@@ -122,7 +122,7 @@ export async function prepareImageForUpload(file: File): Promise<string> {
     const encoded = encodeCanvas(img, pass.maxDim, outputMime, pass.quality);
     if (SAFE_RASTER_DATA_URL_REGEX.test(encoded)) {
       candidate = encoded;
-      if (encoded.length <= 520_000) {
+      if (encoded.length <= 280_000) {
         return encoded;
       }
     }

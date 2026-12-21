@@ -143,13 +143,23 @@ export async function saveProduct(
         ? Math.round(Number(product.promoPrice))
         : null;
 
+    const safeSlug = slugify(product.slug || product.name);
+    const normalizedRef = clampStr(product.reference || 'BF-001', FIELD_LIMITS.reference.max).toUpperCase();
+    const safeRef = normalizedRef.length >= 2 ? normalizedRef : 'BF-001';
+    const rawName = clampStr(product.name, FIELD_LIMITS.productName.max);
+    const safeDesc = clampStr(product.description || '', FIELD_LIMITS.description.max);
+    const rawThreshold =
+      product.lowStockThreshold !== undefined && product.lowStockThreshold !== null
+        ? Math.round(Number(product.lowStockThreshold))
+        : 4;
+
     const payload = {
-      name: clampStr(product.name, FIELD_LIMITS.productName.max),
-      slug: slugify(product.slug || product.name),
-      reference: clampStr(product.reference, FIELD_LIMITS.reference.max).toUpperCase(),
-      description: clampStr(product.description, FIELD_LIMITS.description.max),
+      name: rawName,
+      slug: safeSlug.length >= 2 ? safeSlug : slugify(safeRef) || 'produto',
+      reference: safeRef,
+      description: safeDesc,
       categoryId: product.categoryId,
-      categoryName: clampStr(product.categoryName, 60),
+      categoryName: clampStr(product.categoryName || 'Coleção', 60),
       price: Math.max(0, Math.round(Number(product.price) || 0)),
       promoPrice: promo,
       images: (product.images || []).filter(Boolean).slice(0, 8),
@@ -157,7 +167,7 @@ export async function saveProduct(
       colors: (product.colors || []).slice(0, 15),
       variantStocks: cleanedVariantStocks,
       stock: finalStock,
-      lowStockThreshold: Math.max(0, Math.min(1000, Math.round(Number(product.lowStockThreshold) || 4))),
+      lowStockThreshold: Math.max(0, Math.min(1000, Number.isFinite(rawThreshold) ? rawThreshold : 4)),
       published: Boolean(product.published),
       featured: Boolean(product.featured),
       isNew: Boolean(product.isNew),

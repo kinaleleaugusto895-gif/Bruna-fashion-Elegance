@@ -848,10 +848,16 @@ export const AdminPage: React.FC = () => {
                                 const nextQty = Math.max(0, Math.round(Number(e.target.value) || 0));
                                 if (nextQty === qty) return;
                                 try {
-                                  await adjustProductStockApi(adminToken, p.id, {
-                                    ...p.variantStocks,
-                                    [k]: nextQty,
-                                  });
+                                  await adjustProductStockApi(
+                                    adminToken,
+                                    p.id,
+                                    {
+                                      ...p.variantStocks,
+                                      [k]: nextQty,
+                                    },
+                                    undefined,
+                                    p,
+                                  );
                                   await syncAfterMutation();
                                   notify(`Stock de ${p.name} atualizado.`, 'success');
                                 } catch {

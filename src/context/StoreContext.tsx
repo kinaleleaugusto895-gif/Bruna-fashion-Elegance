@@ -315,6 +315,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     refreshAdminStatus();
   }, [refreshAdminStatus]);
 
+  // Refresh public catalog when tab regains focus (throttled to avoid extra reads)
+  useEffect(() => {
+    let lastRefresh = Date.now();
+    const handleFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastRefresh < 15_000) return;
+      lastRefresh = now;
+      refreshCatalog();
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleFocus);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleFocus);
+    };
+  }, [refreshCatalog]);
+
   // Customer Auth listener (never grants admin rights)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
