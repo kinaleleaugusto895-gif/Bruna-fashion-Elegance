@@ -217,11 +217,17 @@ function clamp(val: unknown, max: number): string {
   return String(val ?? '').trim().slice(0, max);
 }
 
+const SAFE_DATA_IMAGE_REGEX = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_DATA_IMAGE_URL_LEN = 1_200_000;
+
 function safeImageUrl(raw: string): string | null {
   const s = raw.trim();
   if (!s) return null;
   if (s.startsWith('/src/assets/') || s.startsWith('/assets/') || s.startsWith('/uploads/')) {
     return s.slice(0, 500);
+  }
+  if (s.length <= MAX_DATA_IMAGE_URL_LEN && SAFE_DATA_IMAGE_REGEX.test(s)) {
+    return s;
   }
   try {
     const parsed = new URL(s);
@@ -1051,7 +1057,7 @@ app.use(express.json({ limit: '5mb' }));
 
 // Serve uploaded product images safely
 ensureDirs();
-app.use('/uploads', express.static(UPLOADS_DIR, { fallthrough: true }));
+app.use('/uploads', express.static(UPLOADS_DIR, { fallthrough: true, maxAge: '365d', immutable: true }));
 
 // ===== PUBLIC STOREFRONT ROUTES =====
 app.get('/api/store/settings', (_req, res) => {

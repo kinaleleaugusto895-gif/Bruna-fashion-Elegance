@@ -12,6 +12,7 @@ import {
 } from '../types/store';
 import { DEFAULT_STORE_SETTINGS } from '../lib/constants';
 import { auth } from '../lib/firebase';
+import { isValidRasterDataUrl } from '../lib/imageUpload';
 import {
   fetchUserOrders,
   lookupOrderStatus,
@@ -406,12 +407,22 @@ export async function fetchAdminOverviewApi(token: string): Promise<AdminOvervie
 export async function uploadProductImageApi(
   token: string,
   dataUrl: string,
-): Promise<{ url: string }> {
-  return requestJson<{ url: string }>('/api/admin/upload', {
-    method: 'POST',
-    token,
-    body: JSON.stringify({ dataUrl }),
-  });
+): Promise<{ url: string; storage?: 'server' | 'inline' }> {
+  try {
+    return await requestJson<{ url: string; storage?: 'server' | 'inline' }>('/api/admin/upload', {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ dataUrl }),
+    });
+  } catch (err) {
+    if (!isApiUnavailableError(err)) {
+      throw err;
+    }
+    if (!isValidRasterDataUrl(dataUrl)) {
+      throw new Error('Formato ou tamanho de imagem inválido para este ambiente. Use JPG, PNG ou WebP mais leve.');
+    }
+    return { url: dataUrl, storage: 'inline' };
+  }
 }
 
 export async function saveProductApi(

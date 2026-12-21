@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BRAND_IMAGES } from '../../lib/constants';
 import { formatKz, slugify, variantKey } from '../../lib/format';
+import { prepareImageForUpload } from '../../lib/imageUpload';
 import {
   deleteProductApi,
   saveProductApi,
@@ -119,36 +120,59 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const selectedFiles = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file || !editing) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      notify('Formato inválido. Escolha JPG, PNG ou WebP.', 'error');
-      return;
-    }
-    if (file.size > 3 * 1024 * 1024) {
-      notify('A imagem deve ter no máximo 3 MB.', 'error');
-      return;
-    }
-    if ((editing.images || []).length >= 8) {
+    if (selectedFiles.length === 0 || !editing) return;
+
+    const currentCount = (editing.images || []).length;
+    const remainingSlots = 8 - currentCount;
+    if (remainingSlots <= 0) {
       notify('Máximo de 8 fotografias por produto.', 'error');
       return;
     }
+
+    const filesToProcess = selectedFiles.slice(0, remainingSlots);
+    const skippedForLimit = selectedFiles.length - filesToProcess.length;
+
     setUploading(true);
+    let addedCount = 0;
+    let lastError = '';
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Erro ao ler ficheiro.'));
-        reader.readAsDataURL(file);
-      });
-      const res = await uploadProductImageApi(adminToken, dataUrl);
-      setEditing((prev) =>
-        prev ? { ...prev, images: [...(prev.images || []), res.url].slice(0, 8) } : prev,
-      );
-      notify('Fotografia carregada com sucesso.', 'success');
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Erro ao carregar fotografia.', 'error');
+      for (const file of filesToProcess) {
+        try {
+          const dataUrl = await prepareImageForUpload(file);
+          const res = await uploadProductImageApi(adminToken, dataUrl);
+          if (res?.url) {
+            setEditing((prev) => {
+              if (!prev) return prev;
+              const existing = prev.images || [];
+              if (existing.length >= 8 || existing.includes(res.url)) return prev;
+              return { ...prev, images: [...existing, res.url] };
+            });
+            addedCount += 1;
+          }
+        } catch (err) {
+          lastError = err instanceof Error ? err.message : 'Erro ao carregar fotografia.';
+        }
+      }
+
+      if (addedCount > 0 && !lastError && skippedForLimit === 0) {
+        notify(
+          addedCount === 1
+            ? 'Fotografia carregada com sucesso.'
+            : `${addedCount} fotografias carregadas com sucesso.`,
+          'success',
+        );
+      } else if (addedCount > 0) {
+        const extra =
+          skippedForLimit > 0
+            ? ` ${skippedForLimit} ignorada(s) pelo limite de 8 fotos.`
+            : '';
+        const errNote = lastError ? ` (${lastError})` : '';
+        notify(`${addedCount} fotografia(s) carregada(s).${extra}${errNote}`, 'info');
+      } else {
+        notify(lastError || 'Erro ao carregar fotografia.', 'error');
+      }
     } finally {
       setUploading(false);
     }
@@ -392,6 +416,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
                 ref={fileInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                multiple
                 className="hidden"
                 onChange={handleFileUpload}
               />

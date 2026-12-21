@@ -78,7 +78,7 @@ export function extractBearer(req) {
   return h.slice(7).trim();
 }
 
-export async function parseJsonBody(req) {
+export async function parseJsonBody(req, maxBytes = 1024 * 1024) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') {
     try {
@@ -91,7 +91,7 @@ export async function parseJsonBody(req) {
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 1024 * 1024) req.destroy();
+      if (raw.length > maxBytes) req.destroy();
     });
     req.on('end', () => {
       try {
