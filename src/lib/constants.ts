@@ -36,6 +36,27 @@ export const ANGOLA_PROVINCES = [
   'Bengo',
 ];
 
+export const PAYMENT_INFO = {
+  ibanHolder: 'BOUTIQUE BRUNA FASHION ELEGANCE',
+  iban: 'AO06.0040.0000.1212.3853.1014.3',
+  expressNumber: '937784236',
+} as const;
+
+export const PAYMENT_METHOD_OPTIONS = [
+  {
+    id: 'Multicaixa Express',
+    label: 'Multicaixa Express',
+    subtitle: 'Transferência imediata pelo número Express',
+  },
+  {
+    id: 'Transferência Bancária (IBAN)',
+    label: 'Transferência Bancária (IBAN)',
+    subtitle: 'Transferência interbancária para a conta da boutique',
+  },
+] as const;
+
+export type PaymentMethodLabel = (typeof PAYMENT_METHOD_OPTIONS)[number]['id'];
+
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeName: 'Boutique Bruna Fashion',
   tagline: 'Elegância · Exclusividade · Estilo',
@@ -53,7 +74,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   aboutText:
     'A Boutique Bruna Fashion — Fashion Elegance nasceu com o propósito de celebrar a sofisticação, a confiança e a autenticidade da mulher angolana. Cada peça é cuidadosamente selecionada para unir corte impecável, tecidos nobres e detalhes atemporais — do quotidiano executivo às ocasiões mais memoráveis.',
   deliveryNote:
-    'Entregas em Angola. Após registar a sua encomenda, a nossa equipa entrará em contacto pelo telefone ou WhatsApp indicado para confirmar a entrega. Nenhum pagamento é processado nesta plataforma nesta fase.',
+    'Entregas em Angola. Pagamento por Multicaixa Express ou Transferência Bancária (IBAN), com confirmação e envio do comprovativo pelo WhatsApp após registar a encomenda.',
 };
 
 export const CATEGORY_ICON_KEYS = [

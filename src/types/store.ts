@@ -117,6 +117,7 @@ export interface Order {
   address: string;
   notes?: string;
   internalNotes?: string;
+  paymentMethod?: string;
   items: OrderItem[];
   subtotal: number;
   total: number;

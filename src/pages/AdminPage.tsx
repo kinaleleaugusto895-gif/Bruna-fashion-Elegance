@@ -378,7 +378,7 @@ export const AdminPage: React.FC = () => {
               </h1>
               <p className="text-xs text-[#C8BDA9] leading-relaxed">
                 {adminNeedsSetup
-                  ? 'Defina o número de telefone e a palavra-passe do administrador para ativar o painel. Pode também defini-los em Settings → Secrets (ADMIN_PHONE e ADMIN_PASSWORD).'
+                  ? 'Defina o número de telefone e a palavra-passe do administrador para ativar o painel. Na Vercel, configure ADMIN_PHONE, ADMIN_PASSWORD e SESSION_SECRET em Settings → Environment Variables e faça redeploy.'
                   : 'Entre com o seu número de telefone e palavra-passe de administrador.'}
               </p>
             </div>
@@ -930,6 +930,12 @@ export const AdminPage: React.FC = () => {
                       {selectedOrder.stockDeducted ? 'Já deduzido automaticamente' : 'Pendente de baixa manual'}
                     </span>
                   </div>
+                  {selectedOrder.paymentMethod && (
+                    <div>
+                      <span className="text-[#C8BDA9] block">Método de Pagamento</span>
+                      <span className="text-[#E7CB8F] font-semibold">{selectedOrder.paymentMethod}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 text-sm">

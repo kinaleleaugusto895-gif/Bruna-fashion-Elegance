@@ -71,7 +71,7 @@ export const Footer: React.FC = () => {
             {settings.tagline || 'Elegância · Exclusividade · Estilo'}
           </p>
           <p className="text-xs text-[#C8BDA9]/70 leading-relaxed">
-            Encomendas simples e acompanhamento transparente. Sem pagamentos integrados nesta fase.
+            Pagamentos por Multicaixa Express ou Transferência Bancária (IBAN), com acompanhamento transparente.
           </p>
         </div>
 

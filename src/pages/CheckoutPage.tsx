@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Building2, CheckCircle2, ShieldCheck, ShoppingBag, Smartphone } from 'lucide-react';
+import { PaymentDetailsCard } from '../components/PaymentDetailsCard';
 import { useStore } from '../context/StoreContext';
-import { ANGOLA_PROVINCES } from '../lib/constants';
+import { ANGOLA_PROVINCES, PAYMENT_METHOD_OPTIONS } from '../lib/constants';
 import { formatKz, generateRequestId, variantKey } from '../lib/format';
 import { CheckoutFormInput, validateCheckoutForm } from '../lib/validation';
 import { placeOrderApi } from '../services/apiClient';
@@ -29,6 +30,7 @@ export const CheckoutPage: React.FC = () => {
     neighborhood: '',
     address: '',
     notes: '',
+    paymentMethod: PAYMENT_METHOD_OPTIONS[0].id,
   });
   const [step, setStep] = useState<'form' | 'review'>('form');
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +49,7 @@ export const CheckoutPage: React.FC = () => {
         neighborhood: prev.neighborhood || userProfile.neighborhood || '',
         address: prev.address || userProfile.address || '',
         notes: prev.notes,
+        paymentMethod: prev.paymentMethod || PAYMENT_METHOD_OPTIONS[0].id,
       }));
     }
   }, [userProfile]);
@@ -125,12 +128,21 @@ export const CheckoutPage: React.FC = () => {
           neighborhood: form.neighborhood,
           address: form.address,
           notes: form.notes,
+          paymentMethod: form.paymentMethod || PAYMENT_METHOD_OPTIONS[0].id,
           items: cart,
         },
         idToken,
+        user?.uid || null,
       );
       await clearCart();
       await refreshCatalog();
+      if (form.paymentMethod) {
+        try {
+          sessionStorage.setItem('bf_last_payment_method', form.paymentMethod);
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
       notify(`Encomenda ${res.orderNumber} confirmada!`, 'success');
       navigate('order-success', { orderNumber: res.orderNumber });
     } catch (err) {
@@ -160,8 +172,8 @@ export const CheckoutPage: React.FC = () => {
           <h1 className="font-display text-4xl text-[#F5EFE6]">Finalizar Encomenda</h1>
           <p className="text-sm text-[#C8BDA9] mt-1">
             {step === 'form'
-              ? 'Preencha os seus dados para entrega. Sem pagamento online nesta fase.'
-              : 'Confirme atentamente o resumo antes de registar a encomenda.'}
+              ? 'Preencha os dados para entrega e escolha o método de pagamento.'
+              : 'Confirme atentamente o resumo e os dados de pagamento antes de registar a encomenda.'}
           </p>
         </div>
         {!user && (
@@ -293,10 +305,48 @@ export const CheckoutPage: React.FC = () => {
                     maxLength={600}
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full p-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
+                    className="w-full p-3.5 rounded-lg bg-[#080706] border border-[#D4AF6A]/25 text-base sm:text-sm text-[#F5EFE6] focus:outline-none focus:border-[#D4AF6A]"
                     placeholder="Instruções de horário ou referências adicionais..."
                   />
                 </div>
+              </div>
+
+              {/* Payment method selection */}
+              <div className="pt-4 border-t border-white/10 space-y-3.5">
+                <h3 className="font-display text-xl text-[#E7CB8F]">Método de Pagamento</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {PAYMENT_METHOD_OPTIONS.map((opt) => {
+                    const selected = form.paymentMethod === opt.id;
+                    const Icon = opt.id === 'Multicaixa Express' ? Smartphone : Building2;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setForm({ ...form, paymentMethod: opt.id })}
+                        className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-start gap-3 ${
+                          selected
+                            ? 'border-[#D4AF6A] bg-[#D4AF6A]/12'
+                            : 'border-white/10 bg-[#080706] hover:border-[#D4AF6A]/45'
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 mt-0.5 shrink-0 ${
+                            selected ? 'text-[#E7CB8F]' : 'text-[#C8BDA9]/70'
+                          }`}
+                        />
+                        <div className="min-w-0">
+                          <span className="text-sm font-semibold text-[#F5EFE6] block">
+                            {opt.label}
+                          </span>
+                          <span className="text-[11px] text-[#C8BDA9]/75 leading-snug block mt-0.5">
+                            {opt.subtitle}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <PaymentDetailsCard selectedMethod={form.paymentMethod} showTitle={false} />
               </div>
 
               <button
@@ -332,6 +382,12 @@ export const CheckoutPage: React.FC = () => {
                     {form.address}, {form.neighborhood} — {form.municipality}, {form.province}
                   </span>
                 </div>
+                <div>
+                  <span className="text-xs text-[#C8BDA9] block">Método de Pagamento</span>
+                  <span className="text-[#E7CB8F] font-semibold">
+                    {form.paymentMethod || PAYMENT_METHOD_OPTIONS[0].id}
+                  </span>
+                </div>
                 {form.notes && (
                   <div className="sm:col-span-2">
                     <span className="text-xs text-[#C8BDA9] block">Observações</span>
@@ -340,8 +396,10 @@ export const CheckoutPage: React.FC = () => {
                 )}
               </div>
 
+              <PaymentDetailsCard selectedMethod={form.paymentMethod} />
+
               <div className="p-4 rounded-xl bg-[#D4AF6A]/10 border border-[#D4AF6A]/30 text-xs text-[#F2DCA8] leading-relaxed">
-                <strong>Nota importante:</strong> Nenhum pagamento é realizado neste momento. Após confirmar, receberá um número único de encomenda para acompanhamento.
+                <strong>Como pagar:</strong> Após confirmar, receberá um número único de encomenda. Efetue a transferência por Multicaixa Express ou IBAN e envie o comprovativo pelo WhatsApp para confirmação imediata.
               </div>
 
               <div className="flex flex-wrap gap-3">

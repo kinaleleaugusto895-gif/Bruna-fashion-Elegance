@@ -154,7 +154,7 @@ export const CartDrawer: React.FC = () => {
                 <span className="text-[#E7CB8F] tabular-nums">{formatKz(cartSubtotal)}</span>
               </div>
               <p className="text-[11px] text-[#C8BDA9]/70 pt-1">
-                Sem cobrança online nesta fase. A confirmação da entrega é feita pela nossa equipa.
+                Pagamento por Multicaixa Express ou Transferência Bancária (IBAN) no checkout.
               </p>
             </div>
 

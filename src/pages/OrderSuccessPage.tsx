@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Copy, Search, ShoppingBag } from 'lucide-react';
+import { PaymentDetailsCard } from '../components/PaymentDetailsCard';
 import { WhatsAppIcon } from '../components/SocialIcons';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppHref } from '../lib/format';
@@ -7,6 +8,14 @@ import { buildWhatsAppHref } from '../lib/format';
 export const OrderSuccessPage: React.FC = () => {
   const { lastOrderNumber, navigate, settings, notify, user } = useStore();
   const orderNum = lastOrderNumber || '—';
+
+  const lastPaymentMethod = (() => {
+    try {
+      return sessionStorage.getItem('bf_last_payment_method') || undefined;
+    } catch {
+      return undefined;
+    }
+  })();
 
   const handleCopy = () => {
     if (!lastOrderNumber) return;
@@ -16,20 +25,22 @@ export const OrderSuccessPage: React.FC = () => {
 
   const waHref = buildWhatsAppHref(
     settings.whatsapp,
-    `Olá Boutique Bruna Fashion! Acabei de registar a encomenda ${orderNum} e gostaria de acompanhar os próximos passos.`,
+    `Olá Boutique Bruna Fashion! Acabei de registar a encomenda ${orderNum}${
+      lastPaymentMethod ? ` (${lastPaymentMethod})` : ''
+    } e gostaria de enviar o comprovativo / acompanhar os próximos passos.`,
   );
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-16 md:py-24">
-      <div className="rounded-2xl bg-[#120F0C] border border-[#D4AF6A]/40 p-8 md:p-12 text-center space-y-6">
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+      <div className="rounded-2xl bg-[#120F0C] border border-[#D4AF6A]/40 p-6 sm:p-8 md:p-10 text-center space-y-6">
         <div className="w-16 h-16 rounded-full bg-[#D4AF6A]/15 border border-[#D4AF6A]/45 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8 text-[#E7CB8F]" />
         </div>
 
         <div className="space-y-2">
-          <h1 className="font-display text-4xl text-[#F5EFE6]">Encomenda Recebida</h1>
+          <h1 className="font-display text-3xl sm:text-4xl text-[#F5EFE6]">Encomenda Recebida</h1>
           <p className="text-sm text-[#C8BDA9] max-w-md mx-auto leading-relaxed">
-            Obrigada por escolher a Boutique Bruna Fashion. A sua encomenda foi registada com sucesso na nossa base de dados.
+            Obrigada por escolher a Boutique Bruna Fashion. A sua encomenda foi registada com sucesso.
           </p>
         </div>
 
@@ -54,11 +65,27 @@ export const OrderSuccessPage: React.FC = () => {
           )}
         </div>
 
+        <div className="pt-2 border-t border-white/10">
+          <PaymentDetailsCard selectedMethod={lastPaymentMethod} />
+        </div>
+
         <p className="text-xs text-[#C8BDA9]/80 max-w-md mx-auto leading-relaxed">
-          Guarde este número para consultar o estado da sua encomenda a qualquer momento. Não foi efetuada nenhuma cobrança nesta plataforma.
+          Guarde o número da encomenda para consultar o estado a qualquer momento. Após o pagamento, envie o comprovativo pelo WhatsApp para agilizarmos a entrega.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {waHref && (
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-2.5 rounded-full bg-[#1C8B4C] hover:bg-[#22A35A] text-sm text-white font-semibold inline-flex items-center gap-2 transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              Enviar Comprovativo
+            </a>
+          )}
+
           <button
             type="button"
             onClick={() => navigate('track-order', { orderNumber: lastOrderNumber || undefined })}
@@ -76,18 +103,6 @@ export const OrderSuccessPage: React.FC = () => {
             >
               Ver Minhas Encomendas
             </button>
-          )}
-
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-2.5 rounded-full bg-[#1C8B4C] hover:bg-[#22A35A] text-sm text-white font-semibold inline-flex items-center gap-2 transition-colors"
-            >
-              <WhatsAppIcon className="w-4 h-4" />
-              Falar no WhatsApp
-            </a>
           )}
 
           <button

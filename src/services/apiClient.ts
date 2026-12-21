@@ -11,6 +11,28 @@ import {
   UserProfile,
 } from '../types/store';
 import { DEFAULT_STORE_SETTINGS } from '../lib/constants';
+import { auth } from '../lib/firebase';
+import {
+  fetchUserOrders,
+  lookupOrderStatus,
+  placeOrder,
+  sendContactMessage,
+  subscribeNewsletter,
+} from './storeApi';
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+function resolveApiUrl(url: string): string {
+  if (!API_BASE_URL || /^https?:\/\//i.test(url)) return url;
+  return `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
+export function isApiUnavailableError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.status === 404 || err.status === 405 || err.status === 502 || err.status === 503 || err.status === 0;
+  }
+  return err instanceof TypeError;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -37,10 +59,15 @@ async function requestJson<T>(
     finalHeaders.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    ...rest,
-    headers: finalHeaders,
-  });
+  let res: Response;
+  try {
+    res = await fetch(resolveApiUrl(url), {
+      ...rest,
+      headers: finalHeaders,
+    });
+  } catch {
+    throw new ApiError('Não foi possível ligar ao servidor. Verifique a ligação ou tente novamente.', 0);
+  }
 
   const contentType = res.headers.get('content-type') || '';
   const text = await res.text();
@@ -57,10 +84,13 @@ async function requestJson<T>(
 
   if (!res.ok) {
     const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : undefined;
-    const message =
-      (obj && typeof obj.error === 'string' && obj.error) ||
-      'Ocorreu um erro ao comunicar com o servidor.';
-    throw new ApiError(message, res.status, obj);
+    if (obj && typeof obj.error === 'string' && obj.error) {
+      throw new ApiError(obj.error, res.status, obj);
+    }
+    if (res.status === 404 || res.status === 405 || contentType.includes('text/html')) {
+      throw new ApiError('API indisponível neste ambiente.', res.status === 405 ? 405 : 503, obj);
+    }
+    throw new ApiError('Ocorreu um erro ao comunicar com o servidor.', res.status, obj);
   }
 
   // Static hosts like Vercel may return index.html with HTTP 200 for /api/* routes.
@@ -174,23 +204,52 @@ export interface PlaceOrderApiPayload {
   neighborhood: string;
   address: string;
   notes?: string;
+  paymentMethod?: string;
   items: CartItem[];
 }
 
 export async function placeOrderApi(
   payload: PlaceOrderApiPayload,
   idToken?: string | null,
+  userId?: string | null,
 ): Promise<{
   orderId: string;
   orderNumber: string;
   total: number;
   stockDeducted: boolean;
 }> {
-  return requestJson('/api/store/orders', {
-    method: 'POST',
-    token: idToken || undefined,
-    body: JSON.stringify({
+  try {
+    return await requestJson('/api/store/orders', {
+      method: 'POST',
+      token: idToken || undefined,
+      body: JSON.stringify({
+        clientRequestId: payload.clientRequestId,
+        customerName: payload.customerName,
+        phone: payload.phone,
+        whatsapp: payload.whatsapp,
+        province: payload.province,
+        municipality: payload.municipality,
+        neighborhood: payload.neighborhood,
+        address: payload.address,
+        notes: payload.notes,
+        paymentMethod: payload.paymentMethod,
+        items: payload.items.map((it) => ({
+          productId: it.productId,
+          size: it.size,
+          color: it.color,
+          quantity: it.quantity,
+        })),
+      }),
+    });
+  } catch (err) {
+    if (!isApiUnavailableError(err)) {
+      throw err;
+    }
+    // Static host fallback (Vercel): persist order directly in real Firebase Firestore
+    const snap = await fetchPublicSnapshot();
+    return placeOrder({
       clientRequestId: payload.clientRequestId,
+      userId: userId ?? auth.currentUser?.uid ?? null,
       customerName: payload.customerName,
       phone: payload.phone,
       whatsapp: payload.whatsapp,
@@ -199,14 +258,11 @@ export async function placeOrderApi(
       neighborhood: payload.neighborhood,
       address: payload.address,
       notes: payload.notes,
-      items: payload.items.map((it) => ({
-        productId: it.productId,
-        size: it.size,
-        color: it.color,
-        quantity: it.quantity,
-      })),
-    }),
-  });
+      paymentMethod: payload.paymentMethod,
+      items: payload.items,
+      fallbackProducts: snap?.products || [],
+    });
+  }
 }
 
 export async function lookupOrderStatusApi(orderNumber: string): Promise<OrderLookup | null> {
@@ -217,16 +273,28 @@ export async function lookupOrderStatusApi(orderNumber: string): Promise<OrderLo
     );
   } catch (err) {
     if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
-      return null;
+      // On static Vercel hosts 404 could mean route doesn't exist — still try Firestore lookup
+      return lookupOrderStatus(normalized).catch(() => null);
+    }
+    if (isApiUnavailableError(err)) {
+      return lookupOrderStatus(normalized);
     }
     throw err;
   }
 }
 
 export async function fetchMyOrdersApi(idToken: string): Promise<Order[]> {
-  return requestJson<Order[]>('/api/store/my-orders', {
-    token: idToken,
-  });
+  try {
+    return await requestJson<Order[]>('/api/store/my-orders', {
+      token: idToken,
+      cache: 'no-store',
+    });
+  } catch (err) {
+    if (isApiUnavailableError(err) && auth.currentUser?.uid) {
+      return fetchUserOrders(auth.currentUser.uid);
+    }
+    throw err;
+  }
 }
 
 export async function syncCustomerProfileApi(
@@ -257,17 +325,27 @@ export async function sendContactMessageApi(msg: {
   subject?: string;
   message: string;
 }): Promise<void> {
-  await requestJson<{ ok: boolean }>('/api/store/messages', {
-    method: 'POST',
-    body: JSON.stringify(msg),
-  });
+  try {
+    await requestJson<{ ok: boolean }>('/api/store/messages', {
+      method: 'POST',
+      body: JSON.stringify(msg),
+    });
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    await sendContactMessage(msg);
+  }
 }
 
 export async function subscribeNewsletterApi(email: string): Promise<void> {
-  await requestJson<{ ok: boolean }>('/api/store/subscribers', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  });
+  try {
+    await requestJson<{ ok: boolean }>('/api/store/subscribers', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    await subscribeNewsletter(email);
+  }
 }
 
 // ---------- Admin Auth API (phone + password only; Bearer token in memory) ----------

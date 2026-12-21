@@ -69,8 +69,8 @@ export const AboutPage: React.FC = () => {
           },
           {
             icon: ShieldCheck,
-            title: 'Transparência Total',
-            text: 'Sem cobrança online oculta nesta fase. Acompanhe o estado da encomenda a qualquer hora.',
+            title: 'Pagamento Transparente',
+            text: 'Pagamento por Multicaixa Express ou IBAN e acompanhamento do estado a qualquer hora.',
           },
           {
             icon: Headphones,

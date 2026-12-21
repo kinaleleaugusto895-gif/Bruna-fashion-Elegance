@@ -27,7 +27,14 @@ const FIREBASE_PROJECT_ID = (() => {
   }
 })();
 
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (process.env.ADMIN_PHONE && process.env.ADMIN_PASSWORD
+    ? crypto
+        .createHash('sha256')
+        .update(`bf-admin-session:${process.env.ADMIN_PHONE}:${process.env.ADMIN_PASSWORD}`)
+        .digest('hex')
+    : crypto.randomBytes(32).toString('hex'));
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const revokedTokenIds = new Set<string>();
 
@@ -113,6 +120,7 @@ interface OrderRecord {
   address: string;
   notes: string;
   internalNotes: string;
+  paymentMethod?: string;
   items: OrderItemRecord[];
   subtotal: number;
   total: number;
@@ -824,7 +832,7 @@ function defaultSettings(): StoreSettingsRecord {
     aboutText:
       'A Boutique Bruna Fashion — Fashion Elegance nasceu com o propósito de celebrar a sofisticação, a confiança e a autenticidade da mulher angolana. Cada peça é cuidadosamente selecionada para unir corte impecável, tecidos nobres e detalhes atemporais — do quotidiano executivo às ocasiões mais memoráveis.',
     deliveryNote:
-      'Entregas em Angola. Após registar a sua encomenda, a nossa equipa entrará em contacto para confirmar a entrega. Nenhum pagamento é processado nesta plataforma nesta fase.',
+      'Entregas em Angola. Pagamento por Multicaixa Express ou Transferência Bancária (IBAN), com confirmação e envio do comprovativo pelo WhatsApp após registar a encomenda.',
     updatedAt: new Date().toISOString(),
   };
 }
@@ -1083,6 +1091,7 @@ app.post('/api/store/orders', async (req, res) => {
     neighborhood?: string;
     address?: string;
     notes?: string;
+    paymentMethod?: string;
     items?: Array<{
       productId?: string;
       size?: string;
@@ -1100,6 +1109,7 @@ app.post('/api/store/orders', async (req, res) => {
   const neighborhood = clamp(body.neighborhood, 120);
   const address = clamp(body.address, 260);
   const notes = clamp(body.notes, 600);
+  const paymentMethod = clamp(body.paymentMethod, 60);
   const itemsIn = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
 
   if (
@@ -1226,6 +1236,7 @@ app.post('/api/store/orders', async (req, res) => {
     address,
     notes,
     internalNotes: '',
+    paymentMethod,
     items: verifiedItems,
     subtotal,
     total: subtotal,

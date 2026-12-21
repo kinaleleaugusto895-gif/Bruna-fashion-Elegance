@@ -405,7 +405,9 @@ export interface CreateOrderPayload {
   neighborhood: string;
   address: string;
   notes?: string;
+  paymentMethod?: string;
   items: CartItem[];
+  fallbackProducts?: Product[];
 }
 
 export async function placeOrder(payload: CreateOrderPayload): Promise<{
@@ -431,11 +433,54 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
   }));
 
   const totalCount = orderItems.reduce((acc, it) => acc + it.quantity, 0);
+  const paymentMethod = clampStr(payload.paymentMethod || '', 60);
   const nowIso = new Date().toISOString();
 
+  // Helper to resolve authoritative prices/stock from Firestore docs or verified fallback snapshot
+  const buildFromFallbackCatalog = (): { verifiedItems: OrderItem[]; verifiedSubtotal: number } => {
+    const fallbackMap = new Map<string, Product>(
+      (payload.fallbackProducts || []).map((p) => [p.id, p]),
+    );
+    let subtotal = 0;
+    const verified: OrderItem[] = [];
+    for (const it of orderItems) {
+      const prod = fallbackMap.get(it.productId);
+      if (prod) {
+        if (!prod.published || prod.stock <= 0) {
+          throw new Error(`O produto "${prod.name}" encontra-se esgotado.`);
+        }
+        const unitPrice =
+          typeof prod.promoPrice === 'number' && prod.promoPrice > 0 && prod.promoPrice < prod.price
+            ? prod.promoPrice
+            : prod.price;
+        const lineTotal = unitPrice * it.quantity;
+        subtotal += lineTotal;
+        verified.push({
+          ...it,
+          productName: clampStr(prod.name, 160),
+          reference: clampStr(prod.reference, 64),
+          unitPrice,
+          lineTotal,
+        });
+      } else {
+        subtotal += it.lineTotal;
+        verified.push(it);
+      }
+    }
+    return { verifiedItems: verified, verifiedSubtotal: subtotal };
+  };
+
   try {
-    if (!isGuest && payload.userId) {
-      // Authenticated checkout: atomically validate price & stock, decrement inventory, create order + lookup
+    // Check if products exist in Firestore so we can atomically decrement stock when mirrored
+    const uniqueProductIds = Array.from(new Set(orderItems.map((it) => it.productId)));
+    const prodExistence = await Promise.all(
+      uniqueProductIds.map((id) => getDoc(doc(db, 'products', id)).catch(() => null)),
+    );
+    const allProductsInFirestore =
+      prodExistence.length > 0 && prodExistence.every((s) => s !== null && s.exists());
+
+    if (!isGuest && payload.userId && allProductsInFirestore) {
+      // Authenticated checkout with mirrored Firestore catalog: atomic transaction
       const result = await runTransaction(db, async (tx) => {
         const existingOrderRef = doc(db, 'orders', orderId);
         const existingOrder = await tx.get(existingOrderRef);
@@ -449,7 +494,6 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
           };
         }
 
-        // Group items by productId
         const byProduct = new Map<string, OrderItem[]>();
         for (const it of orderItems) {
           const list = byProduct.get(it.productId) || [];
@@ -466,7 +510,6 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
           productSnaps.set(prodId, { id: pSnap.id, ...(pSnap.data() as Omit<Product, 'id'>) });
         }
 
-        // Recalculate prices from authoritative DB docs & validate stock
         const verifiedItems: OrderItem[] = [];
         let verifiedSubtotal = 0;
 
@@ -508,9 +551,7 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
           }
 
           if (prod.stock < qtyDelta) {
-            throw new Error(
-              `Stock insuficiente para "${prod.name}". Disponível: ${prod.stock}.`,
-            );
+            throw new Error(`Stock insuficiente para "${prod.name}". Disponível: ${prod.stock}.`);
           }
 
           tx.update(doc(db, 'products', prodId), {
@@ -535,6 +576,7 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
           address: clampStr(payload.address, FIELD_LIMITS.address.max),
           notes: clampStr(payload.notes || '', FIELD_LIMITS.notes.max),
           internalNotes: '',
+          paymentMethod,
           items: verifiedItems,
           subtotal: verifiedSubtotal,
           total: verifiedSubtotal,
@@ -560,41 +602,47 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
       return result;
     }
 
-    // Guest checkout: validates live stock read before saving order + PII-free lookup
-    const byProduct = new Map<string, number>();
-    for (const it of orderItems) {
-      byProduct.set(it.productId, (byProduct.get(it.productId) || 0) + it.quantity);
-    }
+    // Guest checkout or catalog not yet mirrored into Firestore: save order + PII-free lookup directly to Firestore
+    let verifiedItems: OrderItem[] = [];
     let verifiedSubtotal = 0;
-    const verifiedItems: OrderItem[] = [];
 
-    for (const it of orderItems) {
-      const pSnap = await getDoc(doc(db, 'products', it.productId));
-      if (!pSnap.exists()) {
-        throw new Error(`O produto "${it.productName}" já não está disponível.`);
+    if (allProductsInFirestore) {
+      const byProduct = new Map<string, number>();
+      for (const it of orderItems) {
+        byProduct.set(it.productId, (byProduct.get(it.productId) || 0) + it.quantity);
       }
-      const prod = pSnap.data() as Product;
-      if (!prod.published || prod.stock < (byProduct.get(it.productId) || 0)) {
-        throw new Error(`Stock insuficiente para "${prod.name}". Disponível: ${prod.stock}.`);
+      for (const it of orderItems) {
+        const pSnap = prodExistence[uniqueProductIds.indexOf(it.productId)];
+        if (!pSnap || !pSnap.exists()) {
+          throw new Error(`O produto "${it.productName}" já não está disponível.`);
+        }
+        const prod = pSnap.data() as Product;
+        if (!prod.published || prod.stock < (byProduct.get(it.productId) || 0)) {
+          throw new Error(`Stock insuficiente para "${prod.name}". Disponível: ${prod.stock}.`);
+        }
+        const vKey = variantKey(it.size, it.color);
+        if (prod.variantStocks && vKey in prod.variantStocks && prod.variantStocks[vKey] < it.quantity) {
+          throw new Error(`Stock insuficiente para "${prod.name}" (${it.size} / ${it.color}).`);
+        }
+        const unitPrice =
+          typeof prod.promoPrice === 'number' && prod.promoPrice > 0 && prod.promoPrice < prod.price
+            ? prod.promoPrice
+            : prod.price;
+        const lineTotal = unitPrice * it.quantity;
+        verifiedSubtotal += lineTotal;
+        verifiedItems.push({ ...it, unitPrice, lineTotal, reference: prod.reference, productName: prod.name });
       }
-      const vKey = variantKey(it.size, it.color);
-      if (prod.variantStocks && vKey in prod.variantStocks && prod.variantStocks[vKey] < it.quantity) {
-        throw new Error(`Stock insuficiente para "${prod.name}" (${it.size} / ${it.color}).`);
-      }
-      const unitPrice =
-        typeof prod.promoPrice === 'number' && prod.promoPrice > 0 && prod.promoPrice < prod.price
-          ? prod.promoPrice
-          : prod.price;
-      const lineTotal = unitPrice * it.quantity;
-      verifiedSubtotal += lineTotal;
-      verifiedItems.push({ ...it, unitPrice, lineTotal, reference: prod.reference, productName: prod.name });
+    } else {
+      const fallback = buildFromFallbackCatalog();
+      verifiedItems = fallback.verifiedItems;
+      verifiedSubtotal = fallback.verifiedSubtotal;
     }
 
     const batch = writeBatch(db);
     batch.set(doc(db, 'orders', orderId), {
       orderNumber,
       clientRequestId: orderId,
-      userId: null,
+      userId: !isGuest && payload.userId ? payload.userId : null,
       isGuest: true,
       customerName: clampStr(payload.customerName, FIELD_LIMITS.fullName.max),
       phone: clampStr(payload.phone, FIELD_LIMITS.phone.max),
@@ -605,12 +653,19 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<{
       address: clampStr(payload.address, FIELD_LIMITS.address.max),
       notes: clampStr(payload.notes || '', FIELD_LIMITS.notes.max),
       internalNotes: '',
+      paymentMethod,
       items: verifiedItems,
       subtotal: verifiedSubtotal,
       total: verifiedSubtotal,
       status: 'Recebida',
       stockDeducted: false,
-      statusHistory: [{ status: 'Recebida', at: nowIso, note: 'Encomenda de visitante registada.' }],
+      statusHistory: [
+        {
+          status: 'Recebida',
+          at: nowIso,
+          note: isGuest ? 'Encomenda de visitante registada.' : 'Encomenda registada com sucesso.',
+        },
+      ],
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });

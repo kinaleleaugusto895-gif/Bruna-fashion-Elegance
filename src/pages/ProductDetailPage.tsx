@@ -410,8 +410,9 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-[#120F0C] border border-white/10 text-xs text-[#C8BDA9] leading-relaxed">
-            Esta loja não processa pagamentos online nesta fase. Registe a sua encomenda de forma
-            simples e a nossa equipa confirmará a disponibilidade e a entrega consigo.
+            Pagamento disponível por <strong className="text-[#E7CB8F]">Multicaixa Express</strong> ou{' '}
+            <strong className="text-[#E7CB8F]">Transferência Bancária (IBAN)</strong> no momento de
+            finalizar a encomenda.
           </div>
         </div>
       </div>

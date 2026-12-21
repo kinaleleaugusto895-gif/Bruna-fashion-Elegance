@@ -149,7 +149,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'orderNumber', 'clientRequestId', 'userId', 'isGuest', 'customerName', 'phone', 'whatsapp',
           'province', 'municipality', 'neighborhood', 'address', 'notes', 'internalNotes',
-          'items', 'subtotal', 'total', 'status', 'stockDeducted', 'statusHistory',
+          'paymentMethod', 'items', 'subtotal', 'total', 'status', 'stockDeducted', 'statusHistory',
           'createdAt', 'updatedAt'
         ])
         && isValidOrderNumber(data.orderNumber)
@@ -165,6 +165,7 @@ service cloud.firestore {
         && data.address is string && data.address.size() >= 4 && data.address.size() <= 260
         && isOptString(data, 'notes', 600)
         && isOptString(data, 'internalNotes', 600)
+        && isOptString(data, 'paymentMethod', 60)
         && data.items is list && data.items.size() >= 1 && data.items.size() <= 30 && data.items[0] is map
         && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000000
         && data.total is number && data.total >= 0 && data.total <= 500000000 && data.total == data.subtotal

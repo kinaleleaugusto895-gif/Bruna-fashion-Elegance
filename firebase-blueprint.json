@@ -110,6 +110,7 @@
         "address": { "type": "string", "minLength": 4, "maxLength": 260 },
         "notes": { "type": "string", "maxLength": 600 },
         "internalNotes": { "type": "string", "maxLength": 600 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
         "items": { "type": "array" },
         "subtotal": { "type": "number" },
         "total": { "type": "number" },

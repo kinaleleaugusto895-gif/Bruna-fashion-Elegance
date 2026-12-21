@@ -41,6 +41,7 @@ export interface CheckoutFormInput {
   neighborhood: string;
   address: string;
   notes: string;
+  paymentMethod?: string;
 }
 
 export function validateCheckoutForm(input: CheckoutFormInput): string | null {

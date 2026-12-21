@@ -137,7 +137,7 @@ export const CartPage: React.FC = () => {
           </div>
 
           <p className="text-xs text-[#C8BDA9]/80 leading-relaxed">
-            Nesta fase não existem pagamentos online. Ao finalizar, o seu pedido é registado com um número único de acompanhamento.
+            Aceitamos pagamento por Multicaixa Express ou Transferência Bancária (IBAN). Ao finalizar, receberá o número único da encomenda e os dados de pagamento.
           </p>
 
           <button
