@@ -4,6 +4,24 @@
   "functions": {
     "api/admin/overview.js": {
       "includeFiles": "data/store.json"
+    },
+    "api/store/catalog.js": {
+      "includeFiles": "data/store.json"
+    },
+    "api/store/products/[id].js": {
+      "includeFiles": "data/store.json"
+    },
+    "api/admin/products/index.js": {
+      "includeFiles": "data/store.json"
+    },
+    "api/admin/products/[id].js": {
+      "includeFiles": "data/store.json"
+    },
+    "api/admin/products/[id]/publish.js": {
+      "includeFiles": "data/store.json"
+    },
+    "api/admin/products/[id]/stock.js": {
+      "includeFiles": "data/store.json"
     }
   },
   "rewrites": [

@@ -28,6 +28,7 @@ import {
   fetchAdminStatusApi,
   fetchCatalogApi,
   fetchStoreSettingsApi,
+  isApiUnavailableError,
   loginAdminCredentialsApi,
   logoutAdminSessionApi,
   setupAdminCredentialsApi,
@@ -264,14 +265,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const refreshAdminStatus = useCallback(async () => {
     try {
-      const status = await fetchAdminStatusApi(adminToken);
+      let status;
+      try {
+        status = await fetchAdminStatusApi(adminToken);
+      } catch (firstErr) {
+        if (!isApiUnavailableError(firstErr)) throw firstErr;
+        await new Promise((resolve) => window.setTimeout(resolve, 800));
+        status = await fetchAdminStatusApi(adminToken);
+      }
       setAdminNeedsSetup(status.needsSetup);
       setAdminConfiguredViaEnv(status.configuredViaEnv);
       if (adminToken && !status.authenticated) {
         setAdminToken(null);
       }
     } catch (err) {
-      console.error('Erro ao verificar estado administrativo:', err);
+      if (!isApiUnavailableError(err)) {
+        console.error('Erro ao verificar estado administrativo:', err);
+      }
     } finally {
       setAdminStatusReady(true);
     }

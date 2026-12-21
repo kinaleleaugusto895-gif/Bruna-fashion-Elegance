@@ -11,15 +11,24 @@ import {
   UserProfile,
 } from '../types/store';
 import { DEFAULT_STORE_SETTINGS } from '../lib/constants';
-import { auth } from '../lib/firebase';
+import { ADMIN_EMAIL, auth } from '../lib/firebase';
 import { isValidRasterDataUrl } from '../lib/imageUpload';
 import {
+  deleteProduct as deleteFirestoreProduct,
+  fetchProducts as fetchFirestoreProducts,
   fetchUserOrders,
   lookupOrderStatus,
   placeOrder,
+  saveProduct as saveFirestoreProduct,
   sendContactMessage,
   subscribeNewsletter,
 } from './storeApi';
+import {
+  mergeProductsWithOverlay,
+  overlayDeleteProduct,
+  overlayPatchProduct,
+  overlayUpsertProduct,
+} from './productOverlay';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 
@@ -162,19 +171,51 @@ export async function fetchStoreSettingsApi(): Promise<StoreSettings> {
   }
 }
 
+function isFirebaseAdminSignedIn(): boolean {
+  const u = auth.currentUser;
+  return Boolean(u && u.emailVerified && u.email === ADMIN_EMAIL);
+}
+
+async function fetchFirestoreCatalogProducts(includeUnpublished: boolean): Promise<Product[]> {
+  try {
+    return await fetchFirestoreProducts(includeUnpublished);
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchCatalogApi(): Promise<{ categories: Category[]; products: Product[] }> {
   try {
-    const data = await requestJson<{ categories: Category[]; products: Product[] }>('/api/store/catalog', {
+    const data = await requestJson<{
+      categories: Category[];
+      products: Product[];
+      serverlessReadOnly?: boolean;
+    }>('/api/store/catalog', {
       cache: 'no-store',
     });
     if (data && Array.isArray(data.categories) && Array.isArray(data.products)) {
+      if (data.serverlessReadOnly) {
+        const fsProducts = await fetchFirestoreCatalogProducts(false);
+        return {
+          categories: data.categories,
+          products: mergeProductsWithOverlay([...data.products, ...fsProducts], {
+            onlyPublished: true,
+          }),
+        };
+      }
       return data;
     }
     throw new Error('Formato de catálogo inválido.');
   } catch (err) {
     const snap = await fetchPublicSnapshot();
     if (snap) {
-      return { categories: snap.categories, products: snap.products };
+      const fsProducts = await fetchFirestoreCatalogProducts(false);
+      return {
+        categories: snap.categories,
+        products: mergeProductsWithOverlay([...snap.products, ...fsProducts], {
+          onlyPublished: true,
+        }),
+      };
     }
     throw err;
   }
@@ -186,10 +227,18 @@ export async function fetchProductByIdApi(productId: string): Promise<Product | 
     if (prod && prod.id) return prod;
     return null;
   } catch (err) {
+    const merged = mergeProductsWithOverlay([], { onlyPublished: true }).find(
+      (p) => p.id === productId,
+    );
+    if (merged) return merged;
     if (err instanceof ApiError && err.status === 404) return null;
     const snap = await fetchPublicSnapshot();
     if (snap) {
-      return snap.products.find((p) => p.id === productId) || null;
+      return (
+        mergeProductsWithOverlay(snap.products, { onlyPublished: true }).find(
+          (p) => p.id === productId,
+        ) || null
+      );
     }
     throw err;
   }
@@ -359,6 +408,7 @@ export interface AdminStatusResponse {
 export async function fetchAdminStatusApi(token?: string | null): Promise<AdminStatusResponse> {
   return requestJson<AdminStatusResponse>('/api/admin/status', {
     token: token || undefined,
+    cache: 'no-store',
   });
 }
 
@@ -398,10 +448,24 @@ export interface AdminOverviewData {
   messages: ContactMessage[];
   subscribers: NewsletterSubscriber[];
   settings: StoreSettings;
+  serverlessReadOnly?: boolean;
 }
 
 export async function fetchAdminOverviewApi(token: string): Promise<AdminOverviewData> {
-  return requestJson<AdminOverviewData>('/api/admin/overview', { token, cache: 'no-store' });
+  const data = await requestJson<AdminOverviewData>('/api/admin/overview', {
+    token,
+    cache: 'no-store',
+  });
+  if (data.serverlessReadOnly) {
+    const fsProducts = isFirebaseAdminSignedIn()
+      ? await fetchFirestoreCatalogProducts(true)
+      : await fetchFirestoreCatalogProducts(false);
+    return {
+      ...data,
+      products: mergeProductsWithOverlay([...(data.products || []), ...fsProducts]),
+    };
+  }
+  return data;
 }
 
 export async function uploadProductImageApi(
@@ -425,22 +489,67 @@ export async function uploadProductImageApi(
   }
 }
 
+type EphemeralProductResponse = Product & { ephemeral?: boolean; partial?: boolean };
+
+async function mirrorProductToFirestoreIfAdmin(product: Product): Promise<void> {
+  if (!isFirebaseAdminSignedIn()) return;
+  try {
+    // Skip Firestore mirror if inline images push doc near Firestore's 1 MB limit
+    const estimatedSize = JSON.stringify(product).length;
+    if (estimatedSize > 850_000) return;
+    await saveFirestoreProduct(product);
+  } catch {
+    // Non-blocking mirror: product remains saved in local overlay
+  }
+}
+
+function buildLocalFallbackProduct(
+  product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+): Product {
+  const now = new Date().toISOString();
+  return {
+    ...product,
+    id:
+      product.id ||
+      `prod_${(product.reference || product.slug || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${Date.now().toString(36)}`,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export async function saveProductApi(
   token: string,
   product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
 ): Promise<Product> {
-  if (product.id) {
-    return requestJson<Product>(`/api/admin/products/${encodeURIComponent(product.id)}`, {
-      method: 'PUT',
-      token,
-      body: JSON.stringify(product),
-    });
+  try {
+    const res = product.id
+      ? await requestJson<EphemeralProductResponse>(
+          `/api/admin/products/${encodeURIComponent(product.id)}`,
+          {
+            method: 'PUT',
+            token,
+            body: JSON.stringify(product),
+          },
+        )
+      : await requestJson<EphemeralProductResponse>('/api/admin/products', {
+          method: 'POST',
+          token,
+          body: JSON.stringify(product),
+        });
+    if (res.ephemeral) {
+      const { ephemeral: _e, partial: _p, ...cleanProduct } = res;
+      overlayUpsertProduct(cleanProduct);
+      await mirrorProductToFirestoreIfAdmin(cleanProduct);
+      return cleanProduct;
+    }
+    return res;
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    const localProd = buildLocalFallbackProduct(product);
+    overlayUpsertProduct(localProd);
+    await mirrorProductToFirestoreIfAdmin(localProd);
+    return localProd;
   }
-  return requestJson<Product>('/api/admin/products', {
-    method: 'POST',
-    token,
-    body: JSON.stringify(product),
-  });
 }
 
 export async function toggleProductPublishedApi(
@@ -448,14 +557,32 @@ export async function toggleProductPublishedApi(
   productId: string,
   published: boolean,
 ): Promise<Product> {
-  return requestJson<Product>(
-    `/api/admin/products/${encodeURIComponent(productId)}/publish`,
-    {
-      method: 'PATCH',
-      token,
-      body: JSON.stringify({ published }),
-    },
-  );
+  try {
+    const res = await requestJson<EphemeralProductResponse>(
+      `/api/admin/products/${encodeURIComponent(productId)}/publish`,
+      {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({ published }),
+      },
+    );
+    if (res.ephemeral) {
+      const { ephemeral: _e, partial, ...clean } = res;
+      if (partial) {
+        overlayPatchProduct(productId, { published, updatedAt: clean.updatedAt });
+      } else {
+        overlayUpsertProduct(clean);
+        await mirrorProductToFirestoreIfAdmin(clean);
+      }
+      return clean;
+    }
+    return res;
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    const now = new Date().toISOString();
+    overlayPatchProduct(productId, { published, updatedAt: now });
+    return { id: productId, published, updatedAt: now } as Product;
+  }
 }
 
 export async function adjustProductStockApi(
@@ -464,24 +591,64 @@ export async function adjustProductStockApi(
   variantStocks: Record<string, number>,
   stock?: number,
 ): Promise<Product> {
-  return requestJson<Product>(
-    `/api/admin/products/${encodeURIComponent(productId)}/stock`,
-    {
-      method: 'PATCH',
-      token,
-      body: JSON.stringify({ variantStocks, stock }),
-    },
-  );
+  try {
+    const res = await requestJson<EphemeralProductResponse>(
+      `/api/admin/products/${encodeURIComponent(productId)}/stock`,
+      {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({ variantStocks, stock }),
+      },
+    );
+    if (res.ephemeral) {
+      const { ephemeral: _e, partial, ...clean } = res;
+      if (partial) {
+        overlayPatchProduct(productId, {
+          variantStocks: clean.variantStocks,
+          stock: clean.stock,
+          updatedAt: clean.updatedAt,
+        });
+      } else {
+        overlayUpsertProduct(clean);
+        await mirrorProductToFirestoreIfAdmin(clean);
+      }
+      return clean;
+    }
+    return res;
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    const now = new Date().toISOString();
+    const total =
+      Object.keys(variantStocks).length > 0
+        ? Object.values(variantStocks).reduce((acc, q) => acc + Math.max(0, Math.round(q)), 0)
+        : Math.max(0, Math.round(stock ?? 0));
+    overlayPatchProduct(productId, { variantStocks, stock: total, updatedAt: now });
+    return { id: productId, variantStocks, stock: total, updatedAt: now } as Product;
+  }
 }
 
 export async function deleteProductApi(token: string, productId: string): Promise<void> {
-  await requestJson<{ ok: boolean }>(
-    `/api/admin/products/${encodeURIComponent(productId)}`,
-    {
-      method: 'DELETE',
-      token,
-    },
-  );
+  try {
+    const res = await requestJson<{ ok: boolean; ephemeral?: boolean }>(
+      `/api/admin/products/${encodeURIComponent(productId)}`,
+      {
+        method: 'DELETE',
+        token,
+      },
+    );
+    if (res?.ephemeral) {
+      overlayDeleteProduct(productId);
+      if (isFirebaseAdminSignedIn()) {
+        await deleteFirestoreProduct(productId).catch(() => {});
+      }
+    }
+  } catch (err) {
+    if (!isApiUnavailableError(err)) throw err;
+    overlayDeleteProduct(productId);
+    if (isFirebaseAdminSignedIn()) {
+      await deleteFirestoreProduct(productId).catch(() => {});
+    }
+  }
 }
 
 export async function saveCategoryApi(
